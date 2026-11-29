@@ -3,6 +3,7 @@
   const element = document.getElementById('lake-map');
   if (!element) return;
   let map;
+  let fitOnReveal;
   // Windy remains usable if Leaflet or its CDN is unavailable.
   document.querySelectorAll('[data-map-tab]').forEach(button => button.addEventListener('click', () => {
     const windy = document.getElementById('windy-map');
@@ -14,8 +15,12 @@
       const frame = document.createElement('iframe'); frame.src = windy.dataset.src; frame.title = 'Windy wind map with independent forecast time controls';
       windy.appendChild(frame);
     }
-    if (!showWindy && map) map.invalidateSize();
+    if (!showWindy && map) {
+      map.invalidateSize();
+      if (fitOnReveal) { fitOnReveal(); fitOnReveal = null; }
+    }
   }));
+  document.querySelector('[data-map-tab][aria-pressed="true"]')?.click();
   if (!window.L) return;
   const parse = id => { try { return JSON.parse(document.getElementById(id)?.textContent || '[]'); } catch { return []; } };
   const spots = parse('map-spots'), stations = parse('station-data');
@@ -73,7 +78,9 @@
   }
   const allPoints = [...points, ...stations.map(s => [s.lat, s.lng])];
   const fit = coords => { if (coords.length) map.fitBounds(coords, {padding: [35, 35], maxZoom: 10}); else map.setView([44, -87], 7); };
-  fit(points.length ? points : allPoints);
+  // Fit a hidden map after its first reveal, when its dimensions are available.
+  if (element.hidden) fitOnReveal = () => fit(points.length ? points : allPoints);
+  else fit(points.length ? points : allPoints);
   const overlays = {'Buoys & stations': buoyLayer};
   if (spots.length) overlays['Surf spots'] = spotLayer;
   L.control.layers(null, overlays, {collapsed: true}).addTo(map);

@@ -82,19 +82,19 @@
 </div>
 </div>
 <div class="map-switch" role="group" aria-label="Map type">
-<button type="button" class="active" data-map-tab="spots" aria-pressed="true" aria-controls="lake-map">
+<button type="button" data-map-tab="spots" aria-pressed="false" aria-controls="lake-map">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
 <span>Spots & buoys</span>
 </button>
-<button type="button" data-map-tab="windy" aria-pressed="false" aria-controls="windy-map">
+<button type="button" class="active" data-map-tab="windy" aria-pressed="true" aria-controls="windy-map">
 {{ icon('wind') }}
 <span>Windy</span>
 </button>
 </div>
-<div id="lake-map" class="lake-map">
+<div id="lake-map" class="lake-map" hidden>
 <p class="map-fallback">Loading the map. Every spot is also listed alongside it.</p>
 </div>
-<div id="windy-map" class="lake-map" hidden data-src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricWind=kt&zoom=7&overlay=wind&product=ecmwf&level=surface&lat=44.0&lon=-87.1">
+<div id="windy-map" class="lake-map" data-src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricWind=kt&zoom=7&overlay=wind&product=ecmwf&level=surface&lat=44.0&lon=-87.1">
 </div>
 <div class="map-legend">
 <span>
