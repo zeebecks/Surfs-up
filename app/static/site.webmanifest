@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "SurfsUP",
+  "short_name": "SurfsUP",
+  "description": "Lake Michigan surf conditions, wind forecasts, buoy observations, and live cameras for Wisconsin surf spots.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#101c23",
+  "background_color": "#101c23",
+  "icons": [
+    {
+      "src": "/static/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
