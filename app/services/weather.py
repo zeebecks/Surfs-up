@@ -5,19 +5,25 @@ import json
 import logging
 import math
 import os
+import re
 from datetime import datetime, timedelta, timezone
 from threading import RLock
 
 import httpx
 from sqlalchemy import text
 
+from . import lake_waves
+from .spot_repo import get_all_spots
 from .util import get_session
 
 log = logging.getLogger(__name__)
 UTC = timezone.utc
 REFRESH_SECONDS = 600
+FORECAST_DAYS = 7  # UTC days; always covers the five local days on spot pages.
 FORECAST_MAX_AGE = timedelta(hours=3)
 OBS_MAX_AGE = timedelta(hours=2)
+LAKE_RUN_MAX_AGE = timedelta(hours=14)  # Runs are six hours apart; tolerates a missed one.
+GFS_CELL = 0.1171875  # Degrees between points on the 13 km GFS grid.
 
 STATIONS = [
     dict(
@@ -107,8 +113,6 @@ def direction(value):
 
 def speed(value):
     """NWS textual mph or knots; unknown units and missing data stay missing."""
-    import re
-
     if not isinstance(value, str):
         return None
     values = [float(v) for v in re.findall(r"\d+(?:\.\d+)?", value)]
@@ -141,19 +145,8 @@ def parse_nws(payload):
     return rows
 
 
-def add_nws_gusts(rows, payload):
-    """The hourly summary omits gusts; obtain them from the NWS raw grid."""
-    import re
-
-    field = payload.get("properties", {}).get("windGust", {})
-    factor = {
-        "wmoUnit:km_h-1": 1 / 1.852,
-        "wmoUnit:m_s-1": 1.943844,
-        "wmoUnit:kn": 1,
-        "wmoUnit:mi_h-1": 0.868976,
-    }.get(field.get("uom"))
-    if factor is None:
-        return rows
+def nws_intervals(field):
+    """Yield usable (start, end, value) entries from one raw NWS grid field."""
     for entry in field.get("values", []):
         try:
             start_text, duration = entry["validTime"].split("/")
@@ -164,13 +157,27 @@ def add_nws_gusts(rows, payload):
             start = parse_time(start_text)
             end = start + timedelta(days=days, hours=hours, minutes=minutes)
             value = number(entry.get("value"), 0)
-            if value is None:
-                continue
-            for row in rows:
-                if start <= parse_time(row["time"]) < end:
-                    row["gust_kts"] = round(value * factor, 3)
-        except (KeyError, ValueError, TypeError):
+        except (AttributeError, KeyError, OverflowError, ValueError, TypeError):
             continue
+        if value is not None:
+            yield start, end, value
+
+
+def add_nws_gusts(rows, payload):
+    """The hourly summary omits gusts; obtain them from the NWS raw grid."""
+    field = payload.get("properties", {}).get("windGust", {})
+    factor = {
+        "wmoUnit:km_h-1": 1 / 1.852,
+        "wmoUnit:m_s-1": 1.943844,
+        "wmoUnit:kn": 1,
+        "wmoUnit:mi_h-1": 0.868976,
+    }.get(field.get("uom"))
+    if factor is None:
+        return rows
+    for start, end, value in nws_intervals(field):
+        for row in rows:
+            if start <= parse_time(row["time"]) < end:
+                row["gust_kts"] = round(value * factor, 3)
     return rows
 
 
@@ -180,7 +187,7 @@ def parse_openmeteo(payload, marine=False):
     fields = (
         {
             "wave_height": "wave_height_m",
-            "wave_period": "wave_period_s",
+            "wave_peak_period": "wave_period_s",
             "wave_direction": "wave_dir_deg",
         }
         if marine
@@ -204,6 +211,43 @@ def parse_openmeteo(payload, marine=False):
     primary = "wave_height_m" if marine else "wind_kts"
     if not any(r[primary] is not None for r in rows):
         raise ValueError("No usable model values")
+    return rows
+
+
+def blend_wind(cells, lat, lng):
+    """Interpolate surrounding GFS grid points to the spot, as point forecasts do."""
+    weighted = []
+    for cell in cells:
+        y, x = number(cell.get("latitude")), number(cell.get("longitude"))
+        if y is None or x is None:
+            raise ValueError("Missing wind grid location")
+        weight = max(0, 1 - abs(y - lat) / GFS_CELL) * max(0, 1 - abs(x - lng) / GFS_CELL)
+        if weight:
+            weighted.append((weight, parse_openmeteo(cell)))
+    if not weighted:
+        raise ValueError("Wind grid is too far from this spot")
+    rows = []
+    for group in zip(*(rows for _, rows in weighted)):
+        if len({row["time"] for row in group}) != 1:
+            raise ValueError("Wind grid times do not match")
+        row = {**group[0]}
+        pairs = [(weight, cell) for (weight, _), cell in zip(weighted, group)]
+        for field in ("wind_kts", "gust_kts"):
+            known = [(w, cell[field]) for w, cell in pairs if cell[field] is not None]
+            total = sum(w for w, _ in known)
+            row[field] = round(sum(w * v for w, v in known) / total, 3) if known else None
+        # Average direction as vectors so 350 and 10 degrees meet at north.
+        angles = [
+            (w, math.radians(cell["wind_dir_deg"]))
+            for w, cell in pairs
+            if cell["wind_dir_deg"] is not None
+        ]
+        east = sum(w * math.sin(angle) for w, angle in angles)
+        north = sum(w * math.cos(angle) for w, angle in angles)
+        row["wind_dir_deg"] = (
+            round(math.degrees(math.atan2(east, north)) % 360, 1) if angles else None
+        )
+        rows.append(row)
     return rows
 
 
@@ -262,6 +306,8 @@ class WeatherStore:
         self.ready = False
         self.demo = False
         self._guard = None
+        self._lake_lock = asyncio.Lock()
+        self._lake_retry = None
 
     def load(self):
         with get_session() as db:
@@ -310,10 +356,14 @@ class WeatherStore:
                         previous = self.get(key)
                         now = utcnow()
                         retry_after = 60 if previous and previous.get("error") else REFRESH_SECONDS
-                        compatible = (
-                            not key.startswith("conditions:")
-                            or previous
-                            and (previous.get("daylight_history") or previous.get("error"))
+                        # Refetch records saved before the current sources or format.
+                        marker = {
+                            "wind": "backup",
+                            "waves": "backup",
+                            "conditions": "daylight_history",
+                        }.get(key.split(":")[0])
+                        compatible = previous and (
+                            marker is None or marker in previous or previous.get("error")
                         )
                         if (
                             previous
@@ -323,7 +373,7 @@ class WeatherStore:
                         ):
                             return
                         try:
-                            payload = await asyncio.wait_for(fetch(client), timeout=24)
+                            payload = await asyncio.wait_for(fetch(client), timeout=40)
                             payload.update(
                                 fetched_at=stamp(now), attempted_at=stamp(now), error=None
                             )
@@ -370,61 +420,130 @@ class WeatherStore:
 
         return await fetch_conditions(client, spot)
 
-    async def fetch_wind(self, client, spot):
-        try:
-            point_key = f"point:{spot.id}"
-            point = self.get(point_key)
-            if not point or utcnow() - parse_time(point["fetched_at"]) > timedelta(days=7):
-                response = await client.get(
-                    f"https://api.weather.gov/points/{spot.lat:.4f},{spot.lng:.4f}"
-                )
-                response.raise_for_status()
-                url = response.json()["properties"]["forecastHourly"]
-                if not url.startswith("https://api.weather.gov/"):
-                    raise ValueError("Unexpected forecast host")
-                point = {"url": url, "fetched_at": stamp(utcnow())}
-                self.save(point_key, point)
-            response = await client.get(point["url"])
-            response.raise_for_status()
-            rows = parse_nws(response.json())
-            if point["url"].endswith("/forecast/hourly"):
-                try:
-                    grid = await client.get(
-                        point["url"].removesuffix("/forecast/hourly"), timeout=4
-                    )
-                    grid.raise_for_status()
-                    add_nws_gusts(rows, grid.json())
-                except (httpx.HTTPError, ValueError, TypeError):
-                    pass  # Gusts are optional; do not discard a valid wind forecast.
-            return {"rows": rows, "source": "NWS", "source_url": point["url"]}
-        except (httpx.HTTPError, KeyError, ValueError, TypeError):
+    async def nws_url(self, client, spot):
+        """Resolve an NWS forecast address, remembering it for a week."""
+        key = f"point:{spot.id}"
+        point = self.get(key)
+        if not point or utcnow() - parse_time(point["fetched_at"]) > timedelta(days=7):
             response = await client.get(
-                "https://api.open-meteo.com/v1/forecast",
-                params={
-                    "latitude": spot.lat,
-                    "longitude": spot.lng,
-                    "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m",
-                    "wind_speed_unit": "kn",
-                    "timezone": "UTC",
-                    "forecast_days": 3,
-                },
+                f"https://api.weather.gov/points/{spot.lat:.4f},{spot.lng:.4f}", timeout=6
             )
             response.raise_for_status()
-            return {
-                "rows": parse_openmeteo(response.json()),
-                "source": "Open-Meteo",
-                "source_url": "https://open-meteo.com/en/docs",
-            }
+            url = response.json()["properties"]["forecastHourly"]
+            if not url.startswith("https://api.weather.gov/"):
+                raise ValueError("Unexpected forecast host")
+            point = {"url": url, "fetched_at": stamp(utcnow())}
+            self.save(key, point)
+        return point["url"]
+
+    async def fetch_wind(self, client, spot):
+        try:
+            return await self.fetch_gfs_wind(client, spot)
+        except (httpx.HTTPError, KeyError, ValueError, TypeError) as error:
+            log.warning("GFS wind unavailable for %s: %s", spot.id, type(error).__name__)
+            return await self.fetch_nws_wind(client, spot)
+
+    async def fetch_gfs_wind(self, client, spot):
+        corners = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+        response = await client.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                # Half a cell each way selects the four grid points around the spot.
+                "latitude": ",".join(f"{spot.lat + dy * GFS_CELL / 2:.5f}" for dy, _ in corners),
+                "longitude": ",".join(f"{spot.lng + dx * GFS_CELL / 2:.5f}" for _, dx in corners),
+                "cell_selection": "nearest",
+                "hourly": "wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+                # The default blend switches models after two days; stay on one.
+                "models": "gfs_global",
+                "wind_speed_unit": "kn",
+                "timezone": "UTC",
+                "forecast_days": FORECAST_DAYS,
+            },
+        )
+        response.raise_for_status()
+        cells = response.json()
+        return {
+            "rows": blend_wind(cells if isinstance(cells, list) else [cells], spot.lat, spot.lng),
+            "source": "GFS (Open-Meteo)",
+            "source_url": "https://open-meteo.com/en/docs/gfs-api",
+            "backup": False,
+        }
+
+    async def fetch_nws_wind(self, client, spot):
+        url = await self.nws_url(client, spot)
+        response = await client.get(url, timeout=6)
+        response.raise_for_status()
+        rows = parse_nws(response.json())
+        if url.endswith("/forecast/hourly"):
+            try:
+                grid = await client.get(url.removesuffix("/forecast/hourly"), timeout=4)
+                grid.raise_for_status()
+                add_nws_gusts(rows, grid.json())
+            except (httpx.HTTPError, ValueError, TypeError):
+                pass  # Gusts are optional; do not discard a valid wind forecast.
+        return {"rows": rows, "source": "NWS", "source_url": url, "backup": True}
 
     async def fetch_waves(self, client, spot):
+        try:
+            lake = await self.lake_run(client)
+            return {
+                "rows": lake["spots"][spot.id],
+                "source": "NOAA Great Lakes",
+                "source_url": lake_waves.SOURCE_URL,
+                "run": lake["run"],
+                "backup": False,
+            }
+        except (httpx.HTTPError, KeyError, ValueError, TypeError) as error:
+            log.warning("NOAA waves unavailable for %s: %s", spot.id, type(error).__name__)
+            return await self.fetch_ecmwf_waves(client, spot)
+
+    async def lake_run(self, client):
+        """Share one download of each NOAA wave run between all spots."""
+        async with self._lake_lock:
+            now = utcnow()
+            saved = self.get("lakewaves")
+            saved_run = parse_time(saved["run"]) if saved else None
+            runs = [
+                run for run in lake_waves.recent_runs(now) if saved_run is None or run > saved_run
+            ]
+            if runs and (self._lake_retry is None or now >= self._lake_retry):
+                # A late run should not be requested again for every spot.
+                self._lake_retry = now + timedelta(minutes=5)
+                points = {spot.id: (spot.lat, spot.lng) for spot in get_all_spots()}
+                for run in runs:
+                    try:
+                        response = await asyncio.wait_for(
+                            client.get(
+                                lake_waves.URL, params=lake_waves.request_params(run, points)
+                            ),
+                            timeout=14,
+                        )
+                        response.raise_for_status()
+                        decoded_run, rows = lake_waves.decode(response.content, points)
+                        if decoded_run != run:
+                            raise ValueError("Unexpected wave model run")
+                    except (httpx.HTTPError, TimeoutError, ValueError) as error:
+                        log.warning("NOAA wave run %s: %s", stamp(run), type(error).__name__)
+                        continue
+                    saved, saved_run = {"run": stamp(run), "spots": rows}, run
+                    self.save("lakewaves", saved)
+                    self._lake_retry = None
+                    break
+            if saved_run is None or now - saved_run > LAKE_RUN_MAX_AGE:
+                raise ValueError("No recent NOAA wave run")
+            return saved
+
+    async def fetch_ecmwf_waves(self, client, spot):
         response = await client.get(
             "https://marine-api.open-meteo.com/v1/marine",
             params={
                 "latitude": spot.lat,
                 "longitude": spot.lng,
-                "hourly": "wave_height,wave_period,wave_direction",
+                # Peak period is comparable to NOAA's primary wave period.
+                "hourly": "wave_height,wave_peak_period,wave_direction",
+                "models": "ecmwf_wam",
                 "timezone": "UTC",
-                "forecast_days": 3,
+                "forecast_days": FORECAST_DAYS,
                 "cell_selection": "sea",
             },
         )
@@ -435,9 +554,10 @@ class WeatherStore:
             raise ValueError("Model cell is too far from this spot")
         return {
             "rows": parse_openmeteo(data, marine=True),
-            "source": "Open-Meteo Marine",
+            "source": "ECMWF (Open-Meteo)",
             "source_url": "https://open-meteo.com/en/docs/marine-weather-api",
             "grid": [lat, lng],
+            "backup": True,
         }
 
     async def fetch_buoy(self, client, station):
@@ -458,7 +578,9 @@ class WeatherStore:
         }
         now = utcnow()
         for kind in ("wind", "waves"):
-            data = self.get(f"{kind}:{spot_id}")
+            # Read-only and called for every hour shown, so skip get()'s defensive copy.
+            with self.lock:
+                data = self.records.get(f"{kind}:{spot_id}")
             if not data:
                 continue
             row = next(
@@ -484,6 +606,7 @@ class WeatherStore:
                     source=data.get("source"),
                     fetched_at=data.get("fetched_at"),
                     source_url=data.get("source_url"),
+                    backup=bool(data.get("backup")),
                 )
             else:
                 result.update(
@@ -491,6 +614,7 @@ class WeatherStore:
                     wave_source=data.get("source"),
                     wave_fetched_at=data.get("fetched_at"),
                     grid=data.get("grid"),
+                    wave_backup=bool(data.get("backup")),
                 )
         return result
 
@@ -535,7 +659,7 @@ class WeatherStore:
         self.demo = True
         for i, spot in enumerate(spots):
             rows, waves = [], []
-            for hour in range(49):
+            for hour in range(24 * FORECAST_DAYS):
                 time = now + timedelta(hours=hour)
                 rows.append(
                     dict(
@@ -551,7 +675,7 @@ class WeatherStore:
                         time=stamp(time),
                         end=stamp(time + timedelta(hours=1)),
                         wave_height_m=round(max(0.1, 1.1 - hour * 0.018 + i * 0.03), 2),
-                        wave_period_s=4.8,
+                        wave_period_s=6,
                         wave_dir_deg=67.5,
                     )
                 )
@@ -561,7 +685,7 @@ class WeatherStore:
                 )
             local = now.astimezone(ZoneInfo("America/Chicago"))
             days = {}
-            for offset in range(4):
+            for offset in range(FORECAST_DAYS):
                 day = local + timedelta(days=offset)
                 days[day.date().isoformat()] = {
                     "sunrise": stamp(day.replace(hour=6, minute=45)),

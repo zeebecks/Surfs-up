@@ -3,7 +3,7 @@
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from .weather import FORECAST_MAX_AGE, number, parse_time, stamp, utcnow
+from .weather import FORECAST_DAYS, FORECAST_MAX_AGE, number, parse_time, stamp, utcnow
 
 LOCAL_ZONE = ZoneInfo("America/Chicago")
 
@@ -77,7 +77,7 @@ async def fetch_conditions(client, spot):
             # After midnight UTC it is still the previous day in Wisconsin.
             # Keep that day's daylight events available for evening forecasts.
             "past_days": 1,
-            "forecast_days": 4,
+            "forecast_days": FORECAST_DAYS,
         },
     )
     response.raise_for_status()
@@ -94,7 +94,8 @@ def conditions_at(store, spot_id, at):
         "status": "unavailable",
         "fetched_at": None,
     }
-    data = store.get(f"conditions:{spot_id}")
+    with store.lock:  # Read-only; avoids copying a week of rows for every hour shown.
+        data = store.records.get(f"conditions:{spot_id}")
     if not data:
         return result
     row = next(

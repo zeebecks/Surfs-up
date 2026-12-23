@@ -29,6 +29,7 @@
       slider.value = hour;
       slider.setAttribute('aria-valuetext', `${label}: ${local}`);
       control.style.setProperty('--forecast-position', `${hour / 48 * 100}%`);
+      if (snapshot.wind_color) control.style.setProperty('--slider-wind', snapshot.wind_color);
       offset.textContent = label;
       if (snapshot.caption) caption.textContent = snapshot.caption;
       reset.classList.toggle('active', hour === 0);

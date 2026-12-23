@@ -1,12 +1,5 @@
 """Presentation metadata and existing camera resources, independent of user notes."""
 
-import csv
-
-from .spot_repo import SPOTS_CSV
-
-with open(SPOTS_CSV, encoding="utf-8") as source:
-    GUIDES = {row["id"]: row["notes"] for row in csv.DictReader(source)}
-
 CAMERAS = {
     "north-pier-two-rivers": {
         "kind": "image",

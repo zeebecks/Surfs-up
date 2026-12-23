@@ -110,7 +110,7 @@ class ForecastSliderTests(Base):
                 self.assertEqual(hours(Request({"type": "http", "query_string": query})), 0)
         self.assertEqual(hours(Request({"type": "http", "query_string": b""})), 0)
 
-    def test_detail_timeline_and_table_reach_the_same_48_hour_endpoint(self):
+    def test_detail_timeline_and_outlook_reach_the_same_48_hour_endpoint(self):
         self.seed_forecasts()
         page = self.page(f"/spots/{self.spot.id}?h=48")
         timeline = self.timeline(page)
@@ -121,11 +121,16 @@ class ForecastSliderTests(Base):
             self.assertTrue(snapshot["local_label"])
         selected = timeline[48]
         self.assertIn(selected["conditions_html"], page)
-        self.assertIn(selected["rating_html"], page)
+        # The seeded wind climbs from 15 to 63 kt, so the slider ends on the strongest color.
+        self.assertEqual(timeline[0]["wind_color"], wind_style(15)["color"])
+        self.assertIn("--slider-wind:" + wind_style(63)["color"], page)
+        self.assertIn("has-wind-track", page)
+        self.assertNotIn("has-wind-track", self.page("/"))
         self.assertIn(stamp(self.start + timedelta(hours=48)), page)
-        self.assertEqual(page.count('class="selected-hour-label">'), 1)
-        self.assertRegex(page, r'data-forecast-hour="48"[^>]*aria-pressed="true"')
-        self.assertEqual(len(re.findall(r'<td class="wind-cell\b', page)), 49)
+        # 11 PM + 48 h falls in the 9 PM block, whose row begins at +46 h.
+        self.assertEqual(page.count('aria-current="true">9 PM</a>'), 1)
+        self.assertRegex(page, r'<tr class="[^"]*is-selected" data-outlook-hour="46">')
+        self.assertEqual(page.count("is-selected"), 1)
 
     def test_home_snapshots_update_all_cards_and_the_map_from_the_same_hour(self):
         self.seed_forecasts()
@@ -167,7 +172,6 @@ class ForecastSliderTests(Base):
             del rows[1:]
         detail = self.timeline(self.page(f"/spots/{self.spot.id}?h=2"))
         self.assertIn("--wind-color:" + wind_style(0)["color"], detail[0]["conditions_html"])
-        self.assertIn("Waiting for a usable wind forecast", detail[2]["rating_html"])
         self.assertIn('aria-label="Direction unavailable"', detail[2]["conditions_html"])
         home = self.timeline(self.page("/?h=2"))
         for item in home[0]["items"]:
@@ -186,8 +190,7 @@ class ForecastSliderTests(Base):
         detail = self.timeline(self.page(f"/spots/{self.spot.id}?h=8"))
         home = self.timeline(self.page("/?h=8"))
         for hour in (0, 8, 48):
-            self.assertIn("Stale forecast", detail[hour]["rating_html"])
-            self.assertIn("An older forecast is shown for context", detail[hour]["rating_html"])
+            self.assertIn("· stale", detail[hour]["conditions_html"])
             for item in home[hour]["items"]:
                 self.assertIsNone(item["wind_score"])
                 self.assertIsNone(item["surf_score"])

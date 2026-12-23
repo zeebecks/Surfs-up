@@ -79,6 +79,19 @@ WIND_LEGEND = (
 )
 
 
+def wind_track(colors):
+    """CSS gradient giving each hour its wind color along the slider's track."""
+    last = len(colors) - 1
+    stops = [
+        # The thumb's center stops 12px short of each end of the track.
+        f"{color} calc(12px + (100% - 24px) * {hour / last:.4f})"
+        for hour, color in enumerate(colors)
+        # Inside a run of one color only its two ends matter.
+        if hour in (0, last) or not colors[hour - 1] == color == colors[hour + 1]
+    ]
+    return f"linear-gradient(to right,{','.join(stops)})"
+
+
 def wind_style(value):
     """Return presentation metadata; missing values never masquerade as calm wind."""
     unknown = {

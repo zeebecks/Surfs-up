@@ -101,7 +101,7 @@
   letter-spacing:1.25px
 }
 
-.spot-detail-shell .hourly-jump {
+.spot-detail-shell .outlook-jump {
   display:inline-flex;
   align-items:center;
   gap:6px;
@@ -109,11 +109,11 @@
   color:var(--muted)
 }
 
-.spot-detail-shell .hourly-jump:hover {
+.spot-detail-shell .outlook-jump:hover {
   color:var(--accent)
 }
 
-.spot-detail-shell .hourly-jump .spot-icon {
+.spot-detail-shell .outlook-jump .spot-icon {
   width:15px;
   height:15px
 }
@@ -457,167 +457,229 @@
   background:var(--wind-color)
 }
 
-.spot-detail-shell .forecast-scroll {
-  position:relative;
-  border-color:var(--detail-border);
-  border-radius:14px;
-  max-height:none;
-  background:#15262f
+.spot-detail-shell .outlook-sources {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px 18px;
+  margin-bottom:14px
 }
 
-.spot-detail-shell .hourly-table th,
-.spot-detail-shell .hourly-table td {
-  min-width:70px;
-  padding:12px 9px;
-  border-bottom-color:#2b4149;
+.spot-detail-shell .outlook-notice {
+  margin-bottom:14px;
+  padding:11px 14px;
+  border:1px solid #ecc38c55;
+  border-radius:9px;
+  color:var(--amber);
   font-size:.875rem
 }
 
-.spot-detail-shell .hourly-table thead th {
-  background:#1a3038;
-  vertical-align:top;
-  padding-top:18px;
-  padding-bottom:14px
+.spot-detail-shell .outlook-days {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  gap:16px
 }
 
-.spot-detail-shell .hour-choice {
-  display:block;
-  width:100%;
-  min-height:74px;
-  padding:0;
-  border:0;
-  border-radius:5px;
-  background:none;
-  color:inherit;
-  font:inherit;
-  line-height:1.5;
-  cursor:pointer
-}
-
-.spot-detail-shell .hour-choice:hover {
-  color:var(--accent)
-}
-
-.spot-detail-shell .hour-choice:focus-visible {
-  outline:2px solid var(--accent);
-  outline-offset:4px
-}
-
-.spot-detail-shell .hourly-table th:first-child {
-  background:#192e36;
-  min-width:130px;
-  padding-left:18px;
-  font-size:.8125rem;
-  font-weight:550;
-  z-index:2
-}
-
-.spot-detail-shell .hourly-table thead th:first-child {
-  vertical-align:middle
-}
-
-.spot-detail-shell .hourly-table th.selected-hour {
-  background:#264b48;
-  box-shadow:inset 0 3px var(--accent)
-}
-
-.spot-detail-shell .hourly-table .selected-hour-label {
-  font-size:.8125rem;
-  color:var(--accent);
-  font-weight:550;
-  letter-spacing:.3px;
-  margin:5px 0 0
-}
-
-.spot-detail-shell .forecast-hour-selected {
-  background:#99dfcc06
-}
-
-.spot-detail-shell .hourly-table .wind-cell {
-  position:relative;
-  background:transparent;
-  height:106px;
-  vertical-align:top;
-  color:var(--wind-color);
-  padding-top:13px
-}
-
-.spot-detail-shell .wind-value {
-  display:block;
-  position:relative;
-  z-index:1;
-  font-size:1.125rem;
-  font-weight:650
-}
-
-.spot-detail-shell .wind-meter {
-  display:block;
-  height:48px;
-  width:100%;
-  position:relative;
-  margin-top:7px;
-  background:var(--wind-tint);
-  border-radius:5px 5px 2px 2px;
+.spot-detail-shell .outlook-day {
+  min-width:0;
+  border:1px solid var(--detail-border);
+  border-radius:14px;
+  background:#15262f;
   overflow:hidden
 }
 
-.spot-detail-shell .wind-meter i {
-  position:absolute;
-  bottom:0;
-  left:0;
-  right:0;
-  height:var(--wind-bar);
-  background:var(--wind-color);
-  opacity:.72;
-  border-radius:3px 3px 0 0
+.spot-detail-shell .outlook-day header {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:4px 14px;
+  padding:15px 16px 13px;
+  background:#1a3038
 }
 
-.spot-detail-shell .wind-band-unknown .wind-meter {
-  visibility:hidden
+.spot-detail-shell .outlook-day h3 span {
+  margin-left:4px;
+  color:var(--muted);
+  font-size:.875rem;
+  font-weight:500;
+  letter-spacing:0
 }
 
-.spot-detail-shell .wind-cell.is-selected {
-  background:#99dfcc09
+.spot-detail-shell .outlook-summary {
+  display:flex;
+  gap:14px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums
 }
 
-.spot-detail-shell .gust-cell span {
-  display:block;
-  border-radius:5px;
-  background:var(--wind-tint);
-  color:var(--wind-color);
-  padding:4px 0;
-  font-weight:550
+.spot-detail-shell .outlook-summary>span {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  white-space:nowrap
 }
 
-.spot-detail-shell .hourly-table .wind-arrow {
-  width:27px;
-  height:27px
+.spot-detail-shell .outlook-summary .spot-icon {
+  color:var(--accent)
 }
 
-.spot-detail-shell .hourly-weather-row .weather-icon {
-  display:block;
-  margin:0 auto 6px;
-  width:29px;
-  height:29px;
-  stroke-width:1.8
+.spot-detail-shell .outlook-summary small {
+  color:var(--muted);
+  font-weight:450
 }
 
-.spot-detail-shell .hourly-temperature {
-  color:#d8e3dc;
-  font-size:.875rem
-}
-
-.spot-detail-shell .table-status {
+.spot-detail-shell .outlook-daylight {
+  width:100%;
+  color:var(--muted);
   font-size:.8125rem
 }
 
-.spot-detail-shell .lower-detail>section {
-  border-color:var(--detail-border);
-  background:linear-gradient(145deg,#192e35,#15262e)
+.spot-detail-shell .outlook-table {
+  table-layout:fixed;
+  font-variant-numeric:tabular-nums
 }
 
-.spot-detail-shell .resource-links a {
-  border-radius:8px
+.spot-detail-shell .outlook-table th,
+.spot-detail-shell .outlook-table td {
+  height:48px;
+  padding:4px;
+  border-bottom:1px solid #2b4149;
+  text-align:center;
+  vertical-align:middle;
+  white-space:nowrap
+}
+
+.spot-detail-shell .outlook-table tbody tr:last-child>* {
+  border-bottom:0
+}
+
+.spot-detail-shell .outlook-table thead th {
+  height:34px;
+  color:var(--muted);
+  font-size:.8125rem;
+  font-weight:500
+}
+
+.spot-detail-shell .outlook-table small {
+  color:var(--muted);
+  font-size:.75rem;
+  font-weight:450
+}
+
+.spot-detail-shell .outlook-table th:first-child {
+  width:20%;
+  padding-left:14px;
+  text-align:left
+}
+
+.spot-detail-shell .outlook-table th:nth-child(2) {
+  width:27%
+}
+
+.spot-detail-shell .outlook-table th:nth-child(3) {
+  width:15%
+}
+
+.spot-detail-shell .outlook-table th:nth-child(4) {
+  width:19%
+}
+
+.spot-detail-shell .outlook-time {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  font-size:.875rem;
+  font-weight:550
+}
+
+.spot-detail-shell a.outlook-time:focus-visible {
+  outline-offset:-2px
+}
+
+.spot-detail-shell .outlook-table .is-night {
+  background:#101d25
+}
+
+.spot-detail-shell .outlook-table [data-outlook-hour] {
+  cursor:pointer
+}
+
+@media(hover:hover) {
+  .spot-detail-shell .outlook-table [data-outlook-hour]:hover {
+    background:#1d353c
+  }
+}
+
+.spot-detail-shell .outlook-table .is-selected {
+  background:#264b48;
+  box-shadow:inset 3px 0 var(--accent)
+}
+
+.spot-detail-shell .outlook-table .is-selected small {
+  color:#c3d3d2
+}
+
+.spot-detail-shell .outlook-table .wind-value {
+  display:inline-block;
+  min-width:1.3em;
+  color:var(--wind-color);
+  font-size:1.125rem;
+  font-weight:650;
+  text-align:right;
+  vertical-align:middle
+}
+
+.spot-detail-shell .outlook-table .wind-arrow {
+  width:22px;
+  height:22px;
+  margin:0 1px;
+  vertical-align:middle
+}
+
+.spot-detail-shell .outlook-table .wind-cell small {
+  display:inline-block;
+  width:2.3em;
+  text-align:left;
+  vertical-align:middle
+}
+
+.spot-detail-shell .gust-cell>span {
+  display:block;
+  max-width:52px;
+  margin:0 auto;
+  padding:3px 0;
+  border-radius:5px;
+  background:var(--wind-tint);
+  color:var(--wind-color);
+  font-size:.875rem;
+  font-weight:550
+}
+
+.spot-detail-shell .wave-cell strong {
+  display:block;
+  font-size:.9375rem;
+  line-height:1.25
+}
+
+.spot-detail-shell .wave-cell small {
+  display:block;
+  line-height:1.25
+}
+
+.spot-detail-shell .sky-cell .weather-icon {
+  display:inline-block;
+  width:23px;
+  height:23px;
+  margin-right:4px;
+  stroke-width:1.8;
+  vertical-align:middle
+}
+
+.spot-detail-shell .sky-cell>span {
+  color:#d8e3dc;
+  font-size:.875rem;
+  vertical-align:middle
 }
 
 @media(max-width:1100px) {
@@ -644,6 +706,10 @@
 }
 
 @media(max-width:900px) {
+  .spot-detail-shell .outlook-days {
+    grid-template-columns:1fr
+  }
+
   .spot-detail-shell .detail-grid {
     grid-template-columns:1fr
   }
@@ -680,7 +746,7 @@
     font-size:.8125rem
   }
 
-  .spot-detail-shell .hourly-jump {
+  .spot-detail-shell .outlook-jump {
     font-size:.8125rem
   }
 
@@ -783,9 +849,31 @@
     gap:5px
   }
 
-  .spot-detail-shell .hourly-table th:first-child {
-    min-width:105px;
-    padding-left:12px
+  .spot-detail-shell .outlook-table th:first-child {
+    width:18%;
+    padding-left:10px
+  }
+
+  .spot-detail-shell .outlook-table th:nth-child(2) {
+    width:30%
+  }
+
+  .spot-detail-shell .outlook-table th:nth-child(4) {
+    width:20%
+  }
+
+  .spot-detail-shell .outlook-table th:nth-child(3) small {
+    display:none
+  }
+
+  .spot-detail-shell .outlook-time {
+    font-size:.8125rem
+  }
+
+  .spot-detail-shell .outlook-table th,
+  .spot-detail-shell .outlook-table td {
+    padding-right:2px;
+    padding-left:2px
   }
 
   .spot-detail-shell .favorite-button.large {
@@ -798,381 +886,24 @@
   }
 }
 
-/* Matching treatment for the local notes and measured station readings. */
-.spot-detail-shell .lower-detail>section {
-  position:relative;
-  border-top:2px solid #669e92;
-  box-shadow:0 10px 26px #0000000d
-}
-
-.spot-detail-shell .lower-card-heading {
-  display:flex;
-  align-items:center;
-  gap:11px;
-  margin-bottom:17px
-}
-
-.spot-detail-shell .lower-card-heading .eyebrow {
-  font-size:.8125rem;
-  letter-spacing:1px;
-  margin:0
-}
-
-.spot-detail-shell .section-emblem {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  width:35px;
-  height:35px;
-  flex-shrink:0;
-  border:1px solid #99dfcc26;
-  border-radius:9px;
-  color:var(--accent);
-  background:#99dfcc09
-}
-
-.spot-detail-shell .section-emblem .spot-icon {
-  width:21px;
-  height:21px
-}
-
-.spot-detail-shell .rating-heading {
-  margin:0 0 17px
-}
-
-.spot-detail-shell .rating-big {
-  display:flex;
-  align-items:baseline;
-  justify-content:center;
-  gap:3px;
-  flex-shrink:0;
-  padding:9px 14px;
-  font-size:2.25rem;
-  line-height:1.25;
-  border:1px solid #ffffff15;
-  border-radius:12px;
-  background:#10232b99
-}
-
-.spot-detail-shell .confidence-label {
-  border-radius:6px;
-  border-color:#89cdd835;
-  background:#89cdd809
-}
-
-.spot-detail-shell .factor-list>div {
-  display:grid;
-  grid-template-columns:minmax(100px,.85fr) minmax(0,1.7fr);
-  gap:12px;
-  padding:13px 0;
-  align-items:baseline
-}
-
-.spot-detail-shell .factor-list dd {
-  margin:0;
-  color:#cbd9d7;
-  line-height:1.6
-}
-
-.spot-detail-shell .resource-links {
-  gap:8px;
-  margin-top:20px
-}
-
-.spot-detail-shell .resource-links a,
-.spot-detail-shell .section-heading>.text-link {
-  padding:7px 11px;
-  border:1px solid #99dfcc30;
-  border-radius:7px;
-  background:#99dfcc06;
-  font-size:.8125rem;
-  transition:background .18s,border-color .18s
-}
-
-.spot-detail-shell .resource-links a:hover,
-.spot-detail-shell .section-heading>.text-link:hover {
-  border-color:#99dfcc66;
-  background:#99dfcc13
-}
-
-.spot-detail-shell #field-notes {
-  border:1px solid #31464e;
-  border-radius:10px;
-  background:#11232a70;
-  padding:18px;
-  margin-top:22px
-}
-
-.spot-detail-shell #field-notes h3 {
-  display:flex;
-  align-items:center;
-  gap:8px
-}
-
-.spot-detail-shell #field-notes h3 .spot-icon {
-  color:#8cb9b0;
-  width:17px;
-  height:17px
-}
-
-.spot-detail-shell .observations-note {
-  color:var(--muted);
-  font-size:.8125rem;
-  line-height:1.6;
-  margin-top:8px
-}
-
-.spot-detail-shell .station-detail {
-  border-color:var(--detail-border);
-  border-top:2px solid #648b89;
-  padding:24px;
-  background:radial-gradient(ellipse at 0 0,#89cdd809,transparent 65%),var(--detail-panel)
-}
-
-.spot-detail-shell .station-detail .card-eyebrow {
-  gap:10px 14px;
-  letter-spacing:.5px;
-  margin-bottom:14px
-}
-
-.spot-detail-shell .station-detail .card-eyebrow>span:first-child {
-  display:flex;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:6px
-}
-
-.spot-detail-shell .station-detail .card-eyebrow .spot-icon {
-  width:17px;
-  height:17px;
-  color:#95b8b5
-}
-
-.spot-detail-shell .station-detail .status {
-  border:1px solid currentColor;
-  border-radius:20px;
-  padding:3px 8px;
-  font-size:.8125rem;
-  letter-spacing:.3px;
-  text-transform:none;
-  background:#99dfcc06
-}
-
-.spot-detail-shell .station-detail h3 {
-  font-size:1.25rem;
-  margin-bottom:22px
-}
-
-.spot-detail-shell .station-detail h3 a {
-  display:flex;
-  align-items:baseline;
-  justify-content:space-between;
-  gap:14px
-}
-
-.spot-detail-shell .station-detail .outward {
-  color:var(--accent);
-  opacity:.8
-}
-
-.spot-detail-shell .station-waves {
-  gap:10px
-}
-
-.spot-detail-shell .station-waves>div {
-  border:1px solid #31464e;
-  border-radius:9px;
-  background:#12242b80;
-  padding:12px 11px
-}
-
-.spot-detail-shell .station-waves .metric-label {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  line-height:1.4;
-  margin-bottom:10px
-}
-
-.spot-detail-shell .station-waves .spot-icon {
-  width:15px;
-  height:15px;
-  color:#8db6b4
-}
-
-.spot-detail-shell .station-waves .measurement-value {
-  font-size:1.875rem
-}
-
-.spot-detail-shell .station-detail .station-wind {
-  border-top:1px solid var(--detail-border);
-  padding-top:18px;
-  gap:14px
-}
-
-.spot-detail-shell .station-detail .observed-wind-value .measurement-value {
-  color:var(--wind-color)
-}
-
-.spot-detail-shell .station-detail .station-direction {
-  gap:10px
-}
-
-.spot-detail-shell .station-detail .station-direction .wind-arrow {
-  width:44px;
-  height:44px;
-  border:1px solid #ffffff12;
-  border-radius:50%;
-  background:var(--wind-tint);
-  color:var(--wind-color)
-}
-
-.spot-detail-shell .station-detail .station-context {
-  padding-top:14px;
-  line-height:1.7
-}
-
-.spot-detail-shell .crew-callout {
-  display:flex;
-  align-items:center;
-  gap:18px;
-  border:1px solid var(--detail-border);
-  border-radius:14px;
-  padding:24px;
-  margin-top:28px;
-  background:linear-gradient(115deg,#1c3339,#15262e)
-}
-
-.spot-detail-shell .crew-callout>div {
-  flex:1;
-  min-width:0
-}
-
-.spot-detail-shell .crew-emblem {
-  width:46px;
-  height:46px;
-  border-radius:12px
-}
-
-.spot-detail-shell .crew-emblem .spot-icon {
-  width:25px;
-  height:25px
-}
-
-.spot-detail-shell .crew-callout p {
-  line-height:1.7;
-  margin-top:5px
-}
-
-.spot-detail-shell .crew-callout p strong {
-  color:var(--accent)
-}
-
-.spot-detail-shell .crew-callout .secondary-button {
-  border-radius:9px;
-  white-space:nowrap;
-  background:#99dfcc07
-}
-
-@media(max-width:1100px) {
-  .spot-detail-shell .station-detail {
-    padding:20px
+@media(max-width:365px) {
+  .spot-detail-shell .outlook-table small {
+    font-size:.6875rem
   }
 
-  .spot-detail-shell .station-waves .spot-icon {
-    display:none
+  .spot-detail-shell .outlook-table .wind-arrow {
+    width:19px;
+    height:19px
   }
 
-  .spot-detail-shell .station-waves>div {
-    padding:11px 9px
+  .spot-detail-shell .sky-cell .weather-icon {
+    width:19px;
+    height:19px;
+    margin-right:2px
   }
 
-  .spot-detail-shell .station-detail .station-wind {
-    gap:10px
-  }
-}
-
-@media(max-width:900px) {
-  .spot-detail-shell .crew-callout {
-    flex-wrap:wrap
-  }
-}
-
-@media(max-width:680px) {
-  .spot-detail-shell .station-waves .spot-icon {
-    display:block
-  }
-
-  .spot-detail-shell .station-waves .measurement-value {
-    font-size:1.75rem
-  }
-
-  .spot-detail-shell .station-detail .station-direction .wind-arrow {
-    width:38px;
-    height:38px
-  }
-
-  .spot-detail-shell .crew-callout {
-    display:grid;
-    grid-template-columns:40px minmax(0,1fr);
-    padding:20px;
-    gap:16px
-  }
-
-  .spot-detail-shell .crew-emblem {
-    width:40px;
-    height:40px
-  }
-
-  .spot-detail-shell .crew-callout .secondary-button {
-    grid-column:span 2;
-    text-align:center
-  }
-}
-
-@media(max-width:390px) {
-  .spot-detail-shell .station-waves .spot-icon {
-    display:none
-  }
-
-  .spot-detail-shell .station-waves .metric-label {
-    min-height:2.8em;
-    align-items:flex-start
-  }
-
-  .spot-detail-shell .station-waves .measurement-value {
-    font-size:1.5rem
-  }
-
-  .spot-detail-shell .station-waves .measurement-value small {
-    font-size:.8125rem
-  }
-
-  .spot-detail-shell .station-waves>div {
-    padding:10px 8px
-  }
-
-  .spot-detail-shell .station-detail .station-wind {
-    grid-template-columns:1fr 1.2fr .7fr;
-    gap:8px
-  }
-
-  .spot-detail-shell .station-detail .station-direction {
-    gap:7px
-  }
-
-  .spot-detail-shell .station-detail .station-direction .wind-arrow {
-    width:31px;
-    height:31px
-  }
-
-  .spot-detail-shell .factor-list>div {
-    grid-template-columns:1fr;
-    gap:5px
-  }
-
-  .spot-detail-shell .rating-big {
-    padding:8px 10px;
-    font-size:2rem
+  .spot-detail-shell .wind-scale-bands>span {
+    font-size:.75rem;
+    white-space:nowrap
   }
 }

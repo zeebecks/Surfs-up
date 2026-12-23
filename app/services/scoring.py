@@ -1,8 +1,8 @@
-"""Version 2: explainable heuristics, deliberately separate from data confidence."""
+"""Version 2.1: explainable heuristics, deliberately separate from data confidence."""
 
 import math
 
-VERSION = "2.0-experimental"
+VERSION = "2.1-experimental"
 CARDINALS = {"N": 0, "NE": 45, "E": 90, "SE": 135, "S": 180, "SW": 225, "W": 270, "NW": 315}
 
 
@@ -85,7 +85,8 @@ def rate(spot, forecast):
         return result
     # Open-water wave height is evidence of energy, not a prediction of breaking height.
     energy = min(1, max(0, (wave - 0.15) / 0.85))
-    period_quality = max(0.3, min(1, (period - 1.5) / 4))
+    # Forecast periods describe the main waves, not the average of all chop: 8 s earns full marks and 5 s earns half.
+    period_quality = max(0.3, min(1, (period - 2) / 6))
     exposure = max(0, math.cos(math.radians(ang_diff(wave_dir, spot.shoreline_orientation)))) ** 0.5
     surface_quality = (
         max(0.25, 1 - wind / 35)

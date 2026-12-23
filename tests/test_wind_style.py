@@ -2,15 +2,15 @@
 
 import re
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from test_app import Base
 
 from app.main import app
-from app.services.weather import stamp, utcnow, weather
-from app.services.wind_style import WIND_LEGEND, wind_style
+from app.services.weather import stamp, weather
+from app.services.wind_style import WIND_LEGEND, wind_style, wind_track
 
 
 class WindStyleTests(unittest.TestCase):
@@ -59,12 +59,24 @@ class WindStyleTests(unittest.TestCase):
                 ratio = (luminance(band["color"]) + 0.05) / (luminance(band["tint"]) + 0.05)
                 self.assertGreaterEqual(ratio, 4.5)
 
+    def test_slider_track_places_each_color_at_its_hour(self):
+        track = wind_track(["#a", "#a", "#a", "#b", "#c"])
+        for color, position in [("#a", "0.0000"), ("#a", "0.5000"), ("#b", "0.7500")]:
+            self.assertIn(f"{color} calc(12px + (100% - 24px) * {position})", track)
+        self.assertNotIn("0.2500", track)
+
 
 class WindRenderTests(Base):
     def test_hourly_colors_match_displayed_rounded_values_and_preserve_missing(self):
-        start = utcnow().replace(minute=0, second=0, microsecond=0)
+        start = datetime(2026, 7, 10, 5, tzinfo=timezone.utc)  # Midnight in Wisconsin.
+        # One three-hour block per sample.
+        samples = [
+            sample
+            for sample in [(14.8, 19.6), (19.6, 14.8), (0, 0), (None, None)]
+            for _ in range(3)
+        ]
         weather.records[f"wind:{self.spot.id}"] = {
-            "fetched_at": stamp(utcnow()),
+            "fetched_at": stamp(start),
             "source": "NWS",
             "rows": [
                 {
@@ -74,7 +86,7 @@ class WindRenderTests(Base):
                     "gust_kts": gust,
                     "wind_dir_deg": 180,
                 }
-                for i, (wind, gust) in enumerate([(14.8, 19.6), (19.6, 14.8), (0, 0), (None, None)])
+                for i, (wind, gust) in enumerate(samples)
             ],
         }
         with (
@@ -95,12 +107,10 @@ class WindRenderTests(Base):
             actual = [
                 (classes, style, value) for kind, classes, style, value in cells if kind == row
             ]
-            self.assertEqual(len(actual), 49)
+            self.assertEqual(len(actual), 40)
             for (classes, style, value), (displayed, band) in zip(actual, expected):
                 with self.subTest(row=row, value=displayed):
                     self.assertEqual(value, displayed)
                     self.assertIn("wind-band-" + band, classes.split())
                     color = wind_style(None if displayed == "—" else int(displayed))["color"]
                     self.assertIn("--wind-color:" + color, style)
-                    if row == "wind-cell" and displayed in {"0", "—"}:
-                        self.assertIn("--wind-bar:0", style)

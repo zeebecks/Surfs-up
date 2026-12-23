@@ -25,9 +25,11 @@ from app.main import app
 from app.services.scoring import rate
 from app.services.spot_repo import get_all_spots, seed_spots_if_empty
 from app.services.weather import (
+    GFS_CELL,
     STATIONS,
     WeatherStore,
     add_nws_gusts,
+    blend_wind,
     direction,
     parse_ndbc,
     parse_nws,
@@ -82,6 +84,12 @@ class Base(unittest.TestCase):
 
 
 class ScoringTests(Base):
+    def test_longer_peak_period_rates_better(self):
+        scores = [
+            rate(self.spot, forecast(wave_period_s=period))["surf_score"] for period in (4, 6, 8)
+        ]
+        self.assertEqual(scores, sorted(set(scores)))
+
     def test_flat_water_cannot_score_as_surf(self):
         result = rate(self.spot, forecast(wave_height_m=0))
         self.assertEqual(result["surf_score"], 0)
@@ -235,42 +243,100 @@ class ParserTests(unittest.TestCase):
 
 
 class CacheTests(Base):
-    def test_nws_failure_uses_labeled_wind_fallback(self):
+    def fetch(self, method, respond):
+        async def run():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+                return await getattr(WeatherStore(), method)(client, self.spot)
+
+        return asyncio.run(run())
+
+    def test_gfs_is_the_primary_wind_forecast(self):
         now = utcnow().replace(minute=0, second=0, microsecond=0)
 
         def respond(request):
-            if request.url.host == "api.weather.gov":
-                return httpx.Response(503)
+            self.assertEqual(request.url.host, "api.open-meteo.com")
+            self.assertEqual(request.url.params["models"], "gfs_global")
+            self.assertEqual(request.url.params["forecast_days"], "7")
             return httpx.Response(
                 200,
                 json={
+                    "latitude": self.spot.lat,
+                    "longitude": self.spot.lng,
                     "hourly": {
                         "time": [stamp(now)],
                         "wind_speed_10m": [16],
                         "wind_direction_10m": [45],
                         "wind_gusts_10m": [22],
-                    }
+                    },
                 },
             )
 
-        async def run():
-            async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
-                return await WeatherStore().fetch_wind(client, self.spot)
-
-        result = asyncio.run(run())
-        self.assertEqual(result["source"], "Open-Meteo")
+        result = self.fetch("fetch_wind", respond)
+        self.assertEqual(result["source"], "GFS (Open-Meteo)")
+        self.assertFalse(result["backup"])
         self.assertEqual(result["rows"][0]["wind_kts"], 16)
+
+    def test_wind_blends_the_surrounding_grid_points(self):
+        def cell(dy, dx, wind, degrees, time="2026-12-23T18:00"):
+            return {
+                "latitude": 44 + dy * GFS_CELL,
+                "longitude": -87 + dx * GFS_CELL,
+                "hourly": {
+                    "time": [time],
+                    "wind_speed_10m": [wind],
+                    "wind_direction_10m": [degrees],
+                    "wind_gusts_10m": [None],
+                },
+            }
+
+        # A quarter of the way north from the first cell, and exactly on its longitude.
+        cells = [cell(-0.25, 0, 10, 350), cell(0.75, 0, 20, 10), cell(-0.25, 1, 99, 180)]
+        row = blend_wind(cells, 44, -87)[0]
+        self.assertAlmostEqual(row["wind_kts"], 12.5)
+        self.assertAlmostEqual(row["wind_dir_deg"], 355, delta=0.2)
+        self.assertIsNone(row["gust_kts"])
+        with self.assertRaises(ValueError):
+            blend_wind([cell(3, 3, 10, 90)], 44, -87)
+        with self.assertRaises(ValueError):
+            blend_wind([cells[0], cell(0.75, 0, 20, 10, "2026-12-23T19:00")], 44, -87)
+
+    def test_gfs_failure_uses_labeled_nws_backup(self):
+        now = utcnow().replace(minute=0, second=0, microsecond=0)
+
+        def respond(request):
+            if request.url.host == "api.open-meteo.com":
+                return httpx.Response(503)
+            if request.url.path.startswith("/points/"):
+                url = "https://api.weather.gov/gridpoints/MKX/95,99/forecast/hourly"
+                return httpx.Response(200, json={"properties": {"forecastHourly": url}})
+            if request.url.path.endswith("/forecast/hourly"):
+                period = {
+                    "startTime": stamp(now),
+                    "endTime": stamp(now + timedelta(hours=1)),
+                    "windSpeed": "20 mph",
+                    "windDirection": "E",
+                }
+                return httpx.Response(200, json={"properties": {"periods": [period]}})
+            gust = {
+                "uom": "wmoUnit:km_h-1",
+                "values": [{"validTime": stamp(now) + "/PT3H", "value": 37.04}],
+            }
+            return httpx.Response(200, json={"properties": {"windGust": gust}})
+
+        result = self.fetch("fetch_wind", respond)
+        self.assertEqual(result["source"], "NWS")
+        self.assertTrue(result["backup"])
+        self.assertAlmostEqual(result["rows"][0]["wind_kts"], 17.37952)
+        self.assertEqual(result["rows"][0]["gust_kts"], 20)
 
     def test_far_away_marine_grid_is_rejected(self):
         def respond(request):
+            if request.url.host == "nomads.ncep.noaa.gov":
+                return httpx.Response(503)
             return httpx.Response(200, json={"latitude": 10, "longitude": 20})
 
-        async def run():
-            async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
-                await WeatherStore().fetch_waves(client, self.spot)
-
         with self.assertRaises(ValueError):
-            asyncio.run(run())
+            self.fetch("fetch_waves", respond)
 
     def test_refresh_workflows_are_bounded(self):
         store = WeatherStore()
@@ -330,9 +396,9 @@ class CacheTests(Base):
 
     def test_refresh_reuses_recent_cache(self):
         store = WeatherStore()
-        store.fetch_wind = AsyncMock(return_value={"rows": fixture_rows(), "source": "NWS"})
+        store.fetch_wind = AsyncMock(return_value={"rows": fixture_rows(), "backup": False})
         store.fetch_conditions = AsyncMock(return_value={"rows": [], "daylight_history": True})
-        store.fetch_waves = AsyncMock(return_value={"rows": []})
+        store.fetch_waves = AsyncMock(return_value={"rows": [], "backup": False})
         store.fetch_buoy = AsyncMock(return_value={"measurements": {}, "history": []})
 
         async def run():
@@ -346,6 +412,25 @@ class CacheTests(Base):
             {call.args[1]["id"] for call in store.fetch_buoy.await_args_list},
             {"45002", "45214", "45210", "SGNW3", "PWAW3"},
         )
+
+    def test_forecasts_saved_from_previous_sources_are_replaced(self):
+        store = WeatherStore()
+        now = stamp(utcnow())
+        for kind in ("wind", "waves"):
+            store.records[f"{kind}:{self.spot.id}"] = {
+                "rows": [],
+                "fetched_at": now,
+                "attempted_at": now,
+            }
+        store.fetch_wind = AsyncMock(return_value={"rows": [], "backup": False})
+        store.fetch_waves = AsyncMock(return_value={"rows": [], "backup": False})
+        store.fetch_conditions = AsyncMock(return_value={"rows": [], "daylight_history": True})
+        store.fetch_buoy = AsyncMock(return_value={})
+        for _ in range(2):
+            asyncio.run(store.refresh([self.spot]))
+            store._guard = None
+        store.fetch_wind.assert_awaited_once()
+        store.fetch_waves.assert_awaited_once()
 
     def test_provider_failure_keeps_last_good_readings(self):
         store = WeatherStore()
@@ -467,12 +552,21 @@ class RouteTests(Base):
                 self.assertEqual(response.status_code, 200, path)
         self.assertIn("Forecast unavailable", self.client.get("/").text)
 
+    def test_about_is_personal_and_keeps_required_credits(self):
+        page = self.client.get("/about").text
+        for credit in ("https://open-meteo.com/", "licenses/by/4.0", "openstreetmap.org/copyright"):
+            self.assertIn(credit, page)
+        self.assertNotIn("scoring", page)
+        for photo in ("about-lighthouse.jpg", "about-crew.jpg"):
+            self.assertIn(photo, page)
+            self.assertEqual(self.client.get(f"/static/{photo}").status_code, 200)
+
     def test_demo_pages_are_explicit(self):
         weather.load_demo(self.spots)
         for path in ("/", "/buoys", f"/spots/{self.spot.id}"):
             self.assertIn("DEMO MODE", self.client.get(path).text)
 
-    def test_offshore_cards_show_waves_on_home_buoy_and_spot_pages(self):
+    def test_offshore_cards_show_waves_on_home_and_buoy_pages(self):
         observed = stamp(utcnow())
         for station_id in ("45002", "45214", "45210"):
             weather.records[f"buoy:{station_id}"] = {
@@ -482,7 +576,7 @@ class RouteTests(Base):
                 },
                 "history": [{"time": observed, "wave_height_m": 1.6}],
             }
-        for path in ("/", "/buoys", f"/spots/{self.spot.id}"):
+        for path in ("/", "/buoys"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -501,7 +595,7 @@ class RouteTests(Base):
                 self.assertNotIn("45007", response.text)
         self.assertIn("<strong>03</strong> offshore buoys", self.client.get("/").text)
 
-    def test_existing_notes_are_escaped(self):
+    def test_saved_notes_never_reach_the_page_as_markup(self):
         with patch.dict(os.environ, {"NOTES_ADMIN_PASSWORD": "test-password"}):
             response = self.client.post(
                 "/spot-notes",
@@ -513,14 +607,15 @@ class RouteTests(Base):
                 },
             )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("&lt;img", response.text)
+        saved = next(s for s in get_all_spots() if s.id == self.spot.id)
+        self.assertIn("<img", saved.notes)
         self.assertNotIn("<img src=x", response.text)
         self.assertNotIn("<script>bad</script>", response.text)
 
     def test_note_password_failure_does_not_write(self):
         original = self.spot.notes
         with patch.dict(os.environ, {"NOTES_ADMIN_PASSWORD": "right"}):
-            response = self.client.post(
+            self.client.post(
                 "/spot-notes",
                 data={
                     "spot_id": self.spot.id,
@@ -529,7 +624,6 @@ class RouteTests(Base):
                     "password": "wrong",
                 },
             )
-        self.assertIn("password didn’t match", response.text)
         self.assertEqual(next(s for s in get_all_spots() if s.id == self.spot.id).notes, original)
 
     def test_checkin_token_is_fragment_only_and_delete_is_post(self):

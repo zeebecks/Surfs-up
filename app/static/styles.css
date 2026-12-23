@@ -1344,7 +1344,7 @@ th {
   margin-top:24px
 }
 
-.conditions-panel,.camera-panel,.rating-panel,.guide-panel,.prose-panel,.checkin-panel {
+.conditions-panel,.camera-panel,.checkin-panel {
   min-width:0;
   border:1px solid var(--border);
   background:var(--panel);
@@ -1519,75 +1519,6 @@ th {
   margin-top:37px
 }
 
-.forecast-scroll {
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:var(--panel);
-  max-height:420px
-}
-
-.hourly-table {
-  font-size:0.875rem;
-  text-align:center
-}
-
-.hourly-table th,.hourly-table td {
-  min-width:62px;
-  padding:12px 8px
-}
-
-.hourly-table th:first-child {
-  position:sticky;
-  left:0;
-  z-index:1;
-  min-width:117px;
-  background:#172831;
-  text-align:left;
-  font-size:0.8125rem;
-  padding-left:16px;
-  border-right:1px solid var(--border)
-}
-
-.hourly-table thead th {
-  color:var(--text)
-}
-
-.hourly-table thead span {
-  display:block;
-  color:var(--muted);
-  font-size:0.8125rem;
-  margin-bottom:4px
-}
-
-.hourly-table .selected-hour {
-  background:#33514f
-}
-
-.hourly-table .wind-cell {
-  font-weight:600;
-  font-size:1.125rem;
-  color:var(--accent);
-  background:linear-gradient(to top,rgba(153,223,204,.1) var(--wind-bar),transparent var(--wind-bar))
-}
-
-.hourly-table .wind-arrow {
-  font-size:1.4375rem;
-  width:24px;
-  height:26px
-}
-
-.table-direction {
-  display:block;
-  font-size:0.8125rem;
-  color:var(--muted);
-  margin-top:4px
-}
-
-.hourly-table .table-status {
-  font-size:0.8125rem;
-  color:var(--muted)
-}
-
 .lower-detail {
   grid-template-columns:1fr 1.2fr;
   margin-top:29px
@@ -1610,12 +1541,6 @@ th {
   font:400 0.875rem var(--body);
   color:var(--muted);
   letter-spacing:0
-}
-
-.rating-panel>p:not(.eyebrow),.guide-panel>p:not(.eyebrow) {
-  font-size:0.8125rem;
-  color:var(--muted);
-  line-height:1.8
 }
 
 .confidence-label {
@@ -1645,10 +1570,6 @@ th {
 
 .factor-list dd {
   margin:3px 0 0
-}
-
-.guide-panel h2 {
-  margin-bottom:17px
 }
 
 .resource-links {
@@ -1759,97 +1680,6 @@ textarea {
   font-size:0.875rem;
   color:var(--muted);
   margin-top:8px
-}
-
-.about-grid {
-  display:grid;
-  grid-template-columns:1.25fr 1fr;
-  gap:24px
-}
-
-.prose-panel {
-  padding:32px
-}
-
-.prose-panel h2 {
-  font-size:1.4375rem;
-  margin:28px 0 15px
-}
-
-.prose-panel h2:first-child {
-  margin-top:0
-}
-
-.prose-panel p {
-  font-size:0.8125rem;
-  line-height:1.9;
-  color:var(--muted);
-  margin-top:15px
-}
-
-.prose-panel strong {
-  color:var(--text)
-}
-
-.sources-panel>a {
-  display:block;
-  border-top:1px solid var(--border);
-  padding:14px 0
-}
-
-.sources-panel>a strong {
-  display:block;
-  font-size:0.8125rem
-}
-
-.sources-panel>a span {
-  display:block;
-  color:var(--muted);
-  font-size:0.8125rem;
-  margin-top:5px;
-  line-height:1.7
-}
-
-.scoring-explainer {
-  margin-top:40px;
-  padding-top:30px;
-  border-top:1px solid var(--border)
-}
-
-.lede {
-  color:var(--muted);
-  font-size:0.875rem;
-  max-width:700px;
-  margin-top:15px
-}
-
-.explain-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:25px;
-  margin-top:30px
-}
-
-.explain-grid>div {
-  border:1px solid var(--border);
-  padding:24px;
-  border-radius:var(--radius);
-  background:var(--panel)
-}
-
-.step-number {
-  font:500 2rem var(--heading);
-  color:var(--accent)
-}
-
-.explain-grid h3 {
-  margin:15px 0
-}
-
-.explain-grid p {
-  font-size:0.875rem;
-  line-height:1.9;
-  color:var(--muted)
 }
 
 .crew-layout {
@@ -2209,7 +2039,7 @@ textarea {
     font-size:1.4375rem
   }
 
-  .detail-grid,.about-grid {
+  .detail-grid {
     grid-template-columns:1fr
   }
 
@@ -2223,10 +2053,6 @@ textarea {
 
   .buoy-intro>div:first-child {
     padding:22px
-  }
-
-  .explain-grid {
-    grid-template-columns:1fr
   }
 
   .crew-layout {
@@ -2584,7 +2410,7 @@ textarea {
     font-size:1.5rem
   }
 
-  .conditions-panel,.rating-panel,.guide-panel,.prose-panel,.checkin-panel {
+  .conditions-panel,.checkin-panel {
     padding:23px
   }
 
@@ -2634,14 +2460,6 @@ textarea {
   .crew-card {
     gap:12px;
     padding:16px
-  }
-
-  .about-grid {
-    gap:17px
-  }
-
-  .sources-panel h2 {
-    margin-top:10px
   }
 
   .spaced {

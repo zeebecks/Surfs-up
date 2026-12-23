@@ -1,0 +1,41 @@
+{% from 'spot_icons.html' import wind_arrow, icon %}
+{% from 'weather_icons.html' import weather_icon %}
+{% macro span(range, unit) %}{% if range %}{{ range[0] }}{% if range[1] != range[0] %}–{{ range[1] }}{% endif %} <small>{{ unit }}</small>{% else %}—{% endif %}{% endmacro %}
+{% macro source(label, info) %}<span class="data-caption {{ info.status }}">{{ label }}: {{ info.source or 'unavailable' }}{% if info.backup %} (backup){% endif %}{% if info.fetched_at %} · {{ info.fetched_at | age }}{% endif %}{% if info.status == 'stale' %} · stale{% endif %}</span>{% endmacro %}
+<section class="forecast-panel" aria-labelledby="outlook-title">
+<div class="section-heading">
+<div>
+<p class="eyebrow">{{ 'SAMPLE FORECAST' if demo else 'PLAN AHEAD' }}</p>
+<h2 id="outlook-title">5-day forecast</h2>
+</div>
+</div>
+<p class="outlook-sources">{{ source('Wind', outlook.wind) }}{{ source('Waves', outlook.waves) }}</p>
+{% if outlook.stale %}<p class="outlook-notice" role="status">Some of this forecast is out of date. The last numbers we received are shown until the source updates.</p>{% endif %}
+<div class="wind-scale" aria-label="Wind speed color scale in knots">
+<span class="wind-scale-label">{{ icon('wind') }} Wind scale <small>kt</small></span>
+<div class="wind-scale-bands">{% for band in wind_legend %}<span style="--wind-color:{{ band.color }};--wind-tint:{{ band.tint }}"><i aria-hidden="true"></i>{{ band.label | replace(' kt', '') }}</span>{% endfor %}</div>
+</div>
+<div class="outlook-days">
+{% for day in outlook.days %}<article class="outlook-day" aria-labelledby="day-{{ loop.index }}">
+<header>
+<h3 id="day-{{ loop.index }}">{% if loop.first %}Today <span>{{ day.at | localtime('%a, %b %-d') }}</span>{% else %}{{ day.at | localtime('%A') }} <span>{{ day.at | localtime('%b %-d') }}</span>{% endif %}</h3>
+<p class="outlook-summary"><span>{{ icon('wind') }}<span class="sr-only">Wind</span> {{ span(day.wind_range, 'kt') }}</span><span>{{ icon('wave') }}<span class="sr-only">Waves</span> {{ span(day.wave_range, 'ft') }}</span></p>
+<p class="outlook-daylight">Sunrise {{ day.sunrise | localtime('%-I:%M %p') }} · Sunset {{ day.sunset | localtime('%-I:%M %p') }}</p>
+</header>
+<table class="outlook-table">
+<caption class="sr-only">Forecast every three hours for {{ day.at | localtime('%A, %B %-d') }}, local time</caption>
+<thead><tr><th scope="col">Time</th><th scope="col">Wind <small>kt</small></th><th scope="col">Gust <small>kt</small></th><th scope="col">Waves <small>ft</small></th><th scope="col">Sky <small>°F</small></th></tr></thead>
+<tbody>
+{% for row in day.rows %}{% set ws = row.wind | wind_style %}{% set gs = row.gust | wind_style %}<tr class="{{ 'is-night ' if row.night }}{{ 'is-selected' if row.selected }}"{% if row.hour is not none %} data-outlook-hour="{{ row.hour }}"{% endif %}>
+<th scope="row">{% if row.hour is not none %}<a class="outlook-time" href="?h={{ row.hour }}" aria-label="Show details for {{ row.at | localtime('%a, %b %-d · %-I %p %Z') }}"{% if row.selected %} aria-current="true"{% endif %}>{{ row.label_at | localtime('%-I %p') }}</a>{% else %}<span class="outlook-time">{{ row.label_at | localtime('%-I %p') }}</span>{% endif %}</th>
+<td class="wind-cell {{ ws.class_name }}" style="--wind-color:{{ ws.color }};--wind-tint:{{ ws.tint }}"><span class="wind-value">{{ row.wind if row.wind is not none else '—' }}</span>{{ wind_arrow(row.wind_dir) }}<small>{{ row.wind_dir | cardinal if row.wind_dir is not none }}</small></td>
+<td class="gust-cell {{ gs.class_name }}" style="--wind-color:{{ gs.color }};--wind-tint:{{ gs.tint }}"><span>{{ row.gust if row.gust is not none else '—' }}</span></td>
+<td class="wave-cell"><strong>{{ '%.1f' | format(row.wave_ft) if row.wave_ft is not none else '—' }}</strong><small>{% if row.period is not none %}{{ row.period }}s{% endif %}{% if row.wave_dir is not none %} {{ row.wave_dir | cardinal }}{% endif %}</small></td>
+<td class="sky-cell" title="{{ row.sky.description }}">{{ weather_icon(row.sky.icon) }}<span>{{ row.sky.temperature_f | round | int if row.sky.temperature_f is not none else '—' }}</span><span class="sr-only">{{ row.sky.description }}</span></td>
+</tr>
+{% endfor %}</tbody>
+</table>
+</article>
+{% endfor %}</div>
+<p class="section-note">Tap any time in the next 48 hours to see its details above. Gusts are the highest in each three-hour block. Waves are heights in the water closest to this spot, not breaking waves, and “s” is the seconds between them.</p>
+</section>

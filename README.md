@@ -12,7 +12,7 @@ Python 3.12 or newer is recommended; checks run on 3.13.
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python server.py
+python3 server.py
 ```
 
 Open **http://localhost:8000**. On Windows, activate with `.venv\Scripts\activate`.
@@ -26,33 +26,35 @@ export NWS_USER_AGENT="LakeSurf/0.2 (you@example.com)"
 export NOTES_ADMIN_PASSWORD="choose-a-private-shared-password"
 ```
 
-See [.env.example](.env.example) for all settings. Without `NOTES_ADMIN_PASSWORD`, field reports are read-only. Never commit real passwords.
+See [.env.example](.env.example) for all settings. Saved field reports stay in the database, but no page currently shows or edits them. Never commit real passwords.
 
 ## What you can do
 
 - Compare Kewaunee, Two Rivers North Pier, Manitowoc South Pier, Sheboygan Elbow, Sheboygan Blue Harbor, and Port Washington.
 - Check wind speed/direction, gusts where available, and modeled wave height/period/direction.
-- Explore forecasts with the hourly slider from Now through +48h; spot pages keep the conditions, surf estimate, and hourly table in sync. Forecasts are loaded from the existing cache, and dragging does not make provider requests.
+- Explore forecasts with the hourly slider from Now through +48h; spot pages keep the conditions and surf estimate in sync. Forecasts are loaded from the existing cache, and dragging does not make provider requests.
+- Plan ahead with a 5-day forecast on each spot page: one card per day, a row every three hours, no sideways scrolling. Tap a row within 48 hours to see its details.
 - Save favorites on your device; sort north-to-south, by wind setup, or by surf estimate.
 - Explore spot markers, switch to an independent Windy map, or expand the map to the offshore buoys.
 - Follow northern/southern basin and Rawley Point wave measurements, plus wind observations from the northern buoy, Sheboygan, and Port Washington, with per-measurement timestamps and recent wind trends.
 - Load cameras on demand and follow original camera links when embeds are unavailable.
-- Save dated field reports without overwriting the persistent local guide.
 - Make public, same-day crew check-ins. Removal uses a token saved on the device that created the check-in.
 
 ## Data and trust
 
 | Source | Role |
 | --- | --- |
-| [NWS API](https://www.weather.gov/documentation/services-web-api) | Primary hourly wind, plus gusts from the raw forecast grid |
-| [Open-Meteo Weather](https://open-meteo.com/en/docs) | Labeled fallback wind forecast when NWS cannot supply usable data |
-| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | Offshore modeled wave height, period, direction; water-cell selection with a distance check |
+| [GFS via Open-Meteo](https://open-meteo.com/en/docs/gfs-api) | Primary wind and gusts (`gfs_global`) |
+| [NOAA GLWU](https://polar.ncep.noaa.gov/waves/) | Primary wave height, period, direction from NOAA's 2.5 km Great Lakes wave model |
+| [NWS API](https://www.weather.gov/documentation/services-web-api) | Labeled backup wind |
+| [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | Labeled backup waves (`ecmwf_wam`, peak period); water-cell selection with a distance check |
+| [Open-Meteo Weather](https://open-meteo.com/en/docs) | Air temperature, sky, sunrise and sunset |
 | [NOAA NDBC](https://www.ndbc.noaa.gov/) | Stations 45002, 45214, 45210, SGNW3, and PWAW3 |
 | [Windy](https://www.windy.com/) | Independent embedded wind map with its own timeline |
 | [Windfinder](https://www.windfinder.com/) | Additional forecast links on supported spot pages |
 | [GLOS Seagull](https://seagull.glos.org/) | Link to discover additional local observing platforms; not yet ingested |
 
-All six model locations were checked during implementation. Nearby spots can share a wave-model cell. Model output is **not** a measurement of waves breaking at the beach.
+Wind is interpolated between the four GFS grid points around each spot. Waves come from the lake-model cell nearest each spot (at most 5 km away). NOAA publishes long-range wave runs four times a day; the app downloads one small box (about 1 MB) per run, shared by all spots, and decodes it in [lake_waves.py](app/services/lake_waves.py). Forecast output is **not** a measurement of waves breaking at the beach.
 
 The southern buoy is [South Michigan Spotter (45214)](https://www.ndbc.noaa.gov/station_page.php?station=45214), replacing 45007. [Rawley Point East (45210)](https://www.ndbc.noaa.gov/station_page.php?station=45210) adds wave observations east of the Two Rivers area. Both can report waves without wind; their cards and map popups show the available measurements.
 
@@ -60,22 +62,23 @@ A station does not need every sensor to be useful. Wave height appears on every 
 
 Forecast retrieval timestamps describe when this app fetched data, not the model run time. Forecasts older than three hours, or whose latest refresh failed, are marked stale and excluded from ratings. Forecasts are selected only inside a valid interval. Today's buoy readings never become tomorrow's forecast.
 
-## Ratings: experimental v2
+## Ratings: experimental v2.1
 
 **Wind setup** estimates building potential from each spot's existing fetch preferences, wind strength, and gustiness. It remains available with wind data alone. Favorable direction cannot produce a high score in calm wind.
 
 **Surf estimate** additionally requires fresh modeled wave height, period, and direction. It combines wave energy, shoreline exposure, wave period, and surface wind. Flat modeled water scores zero; offshore cleanup can rate better than strong onshore wind when a wave field already exists.
 
-Confidence and source availability remain separate from the score. Existing fixed spot bonuses/penalties are no longer used. The UI explains each estimate and the score bands.
+Confidence and source availability remain separate from the score. Existing fixed spot bonuses/penalties are no longer used. Score bands: 0–34 poor, 35–59 mixed, 60–79 promising, 80–100 favorable.
 
-This is a documented heuristic, not a calibrated surf forecast. It does not yet calculate fetch distance, wind duration, wave travel time, or pier shelter. Buoys provide regional context rather than automatically adjusting a beach's score. Calibrating with dated local sessions is the next step. See [/about](http://localhost:8000/about) or [scoring.py](app/services/scoring.py).
+This is a documented heuristic, not a calibrated surf forecast. It does not yet calculate fetch distance, wind duration, wave travel time, or pier shelter. Buoys provide regional context rather than automatically adjusting a beach's score. Calibrating with dated local sessions is the next step. See [scoring.py](app/services/scoring.py).
 
 ## Architecture
 
 ```text
 Background refresh (bounded concurrent requests)
-    ├── NWS wind/grid → Open-Meteo wind fallback
-    ├── Open-Meteo Marine
+    ├── GFS wind → NWS wind backup
+    ├── NOAA lake waves → ECMWF wave backup
+    ├── Open-Meteo weather and daylight
     └── NDBC station text feeds
              ↓ normalized values, valid times, source metadata
       SQLite weather_cache + memory cache

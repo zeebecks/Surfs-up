@@ -155,6 +155,32 @@
   box-shadow:0 0 0 1px #99dfcc9c,0 2px 8px #0004
 }
 
+/* On a spot page the track is a 48-hour preview using the wind scale's colors. */
+.has-wind-track .forecast-range::-webkit-slider-runnable-track {
+  height:9px;
+  background:var(--wind-track)
+}
+
+.has-wind-track .forecast-range::-moz-range-track {
+  height:9px;
+  background:var(--wind-track)
+}
+
+.has-wind-track .forecast-range::-moz-range-progress {
+  background:transparent
+}
+
+.has-wind-track .forecast-range::-webkit-slider-thumb {
+  margin-top:-7.5px;
+  background:var(--slider-wind);
+  box-shadow:0 0 0 2px #eef1e9,0 2px 8px #0006
+}
+
+.has-wind-track .forecast-range::-moz-range-thumb {
+  background:var(--slider-wind);
+  box-shadow:0 0 0 2px #eef1e9,0 2px 8px #0006
+}
+
 .forecast-range:focus-visible {
   outline:2px solid var(--accent);
   outline-offset:3px

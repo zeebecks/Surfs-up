@@ -119,118 +119,6 @@
   line-height:1.8
 }
 
-.about-page .about-grid {
-  align-items:start;
-  gap:24px
-}
-
-.about-page .prose-panel {
-  padding:28px;
-  border-color:#31464e;
-  border-top:2px solid #669e92;
-  background:linear-gradient(145deg,#192e35,#15262e)
-}
-
-.about-page .prose-panel h2 {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  line-height:1.35;
-  font-size:1.25rem
-}
-
-.about-page .prose-panel h2 .spot-icon {
-  flex-shrink:0;
-  width:22px;
-  height:22px;
-  color:var(--accent)
-}
-
-.about-page .prose-panel p {
-  font-size:.875rem;
-  color:#a7bec0;
-  line-height:1.9
-}
-
-.about-page .sources-panel .panel-heading {
-  margin-bottom:20px
-}
-
-.about-page .sources-panel .panel-heading h2 {
-  margin:0
-}
-
-.about-page .sources-panel>a {
-  border:1px solid #31464e;
-  border-radius:9px;
-  background:#12262d;
-  margin-top:9px;
-  padding:13px 15px;
-  transition:background .18s,border-color .18s
-}
-
-.about-page .sources-panel>a:hover {
-  background:#1d373d;
-  border-color:#99dfcc66
-}
-
-.about-page .sources-panel>a strong {
-  color:var(--accent);
-  font-size:.875rem;
-  font-weight:550
-}
-
-.about-page .sources-panel>a span {
-  font-size:.8125rem;
-  line-height:1.8;
-  color:#aac0c2
-}
-
-.about-page .sources-panel .section-note {
-  font-size:.8125rem
-}
-
-.about-page .scoring-explainer .lede {
-  font-size:.9375rem;
-  line-height:1.8
-}
-
-.about-page .explain-grid {
-  gap:18px;
-  margin-top:24px
-}
-
-.about-page .explain-grid>div {
-  border-color:#31464e;
-  padding:24px;
-  background:linear-gradient(145deg,#192e35,#15262e)
-}
-
-.about-page .explain-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px
-}
-
-.about-page .step-number {
-  font-size:.875rem;
-  color:#91afad;
-  font-variant-numeric:tabular-nums;
-  letter-spacing:1px
-}
-
-.about-page .explain-grid p {
-  color:#a7bec0;
-  font-size:.875rem;
-  line-height:1.85
-}
-
-.about-page .scoring-explainer>.section-note {
-  font-size:.875rem;
-  line-height:1.8
-}
-
 .crew-page .crew-layout {
   gap:24px;
   grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)
@@ -445,22 +333,6 @@
     font-size:.8125rem
   }
 
-  .about-page .prose-panel {
-    padding:23px 21px
-  }
-
-  .about-page .sources-panel .panel-heading {
-    gap:10px
-  }
-
-  .about-page .sources-panel>a {
-    padding:13px
-  }
-
-  .about-page .explain-grid>div {
-    padding:22px
-  }
-
   .crew-page .crew-layout {
     grid-template-columns:1fr;
     gap:26px
@@ -502,11 +374,95 @@
     font-size:1.25rem
   }
 
-  .about-page .sources-panel .panel-heading h2 {
-    font-size:1.1875rem
-  }
-
   .crew-page .checkin-panel .panel-heading h2 {
     font-size:1.1875rem
+  }
+}
+
+.about-page {
+  padding-top:28px
+}
+
+/* Cropped from the bottom so the lighthouse and the wave both stay in frame. */
+.about-hero {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  object-position:50% 0;
+  border-radius:16px
+}
+
+.about-body {
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);
+  align-items:start;
+  gap:56px;
+  margin-top:48px
+}
+
+.about-story h1 {
+  margin-bottom:20px
+}
+
+.about-story h2 {
+  margin:36px 0 12px
+}
+
+.about-story p {
+  max-width:34em;
+  color:#c6d4d3;
+  font-size:1.0625rem;
+  line-height:1.75
+}
+
+.about-story p+p {
+  margin-top:16px
+}
+
+.about-crew {
+  margin:0
+}
+
+.about-crew img {
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:16px
+}
+
+.about-crew figcaption {
+  margin-top:12px;
+  color:var(--muted);
+  font-size:.875rem
+}
+
+.about-credits {
+  margin-top:56px;
+  padding-top:18px;
+  border-top:1px solid var(--border);
+  color:var(--muted);
+  font-size:.8125rem
+}
+
+.about-credits a {
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+
+@media(max-width:760px) {
+  .about-page {
+    padding-top:16px
+  }
+
+  .about-hero {
+    aspect-ratio:4/3
+  }
+
+  .about-body {
+    grid-template-columns:minmax(0,1fr);
+    gap:36px;
+    margin-top:30px
   }
 }

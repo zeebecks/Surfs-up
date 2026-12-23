@@ -13,13 +13,13 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import text
 from starlette.background import BackgroundTask
 
-from ..services.catalog import CAMERAS, GUIDES, STREAMS, WINDFINDER
+from ..services.catalog import CAMERAS, STREAMS, WINDFINDER
 from ..services.conditions import conditions_at
 from ..services.scoring import rate
 from ..services.spot_repo import get_all_spots
 from ..services.util import get_session
-from ..services.weather import STATIONS, parse_time, stamp, utcnow, weather
-from ..services.wind_style import WIND_LEGEND, wind_style
+from ..services.weather import parse_time, stamp, utcnow, weather
+from ..services.wind_style import WIND_LEGEND, wind_style, wind_track
 
 router = APIRouter()
 templates = Jinja2Templates(directory="app/templates")
@@ -116,7 +116,6 @@ def present(spot, at, checkins=0, forecast=None):
         "forecast": fc,
         "rating": rating,
         "camera": CAMERAS.get(spot.id),
-        "guide": GUIDES.get(spot.id, ""),
         "checkins": checkins,
         "name": spot.name.replace(" — ", " / "),
         "windfinder": WINDFINDER.get(spot.id),
@@ -164,6 +163,92 @@ def daylight_events(spot, start):
                 "title": label + " · " + spot.name,
             }
     return sorted(events.values(), key=lambda event: event["time"])
+
+
+def whole(value):
+    return None if value is None else round(value)
+
+
+def value_range(values):
+    values = [round(value) for value in values if value is not None]
+    return (min(values), max(values)) if values else None
+
+
+def daily_forecast(spot, start, selected=0):
+    """Five local calendar days in three-hour rows, beginning with the current block."""
+    today = start.astimezone(APP_TIMEZONE).date()
+
+    def wall_clock(day, hour):
+        # Resolve each local time separately so days with a clock change stay correct.
+        local = datetime.combine(day, time(hour), tzinfo=APP_TIMEZONE)
+        return local.astimezone(timezone.utc)
+
+    days = []
+    chosen = None
+    for offset in range(5):
+        date = today + timedelta(days=offset)
+        rows = []
+        for hour in range(0, 24, 3):
+            begins = wall_clock(date, hour)
+            ends = (
+                wall_clock(date, hour + 3) if hour < 21 else wall_clock(date + timedelta(days=1), 0)
+            )
+            if ends <= start:
+                continue
+            at = max(begins, start)
+            forecast = weather.forecast(spot.id, at)
+            gusts = [forecast["gust_kts"]]
+            later = at + timedelta(hours=1)
+            while later < ends:
+                gusts.append(weather.forecast(spot.id, later)["gust_kts"])
+                later += timedelta(hours=1)
+            sky = conditions_at(weather, spot.id, at)
+            ahead = round((at - start).total_seconds() / 3600)
+            wave = forecast["wave_height_m"]
+            row = {
+                "at": stamp(at),
+                "label_at": stamp(begins),
+                "hour": ahead if ahead <= 48 else None,
+                "selected": False,
+                "night": bool(
+                    sky["sunrise"]
+                    and sky["sunset"]
+                    and not parse_time(sky["sunrise"]) <= at < parse_time(sky["sunset"])
+                ),
+                "wind": whole(forecast["wind_kts"]),
+                "wind_dir": forecast["wind_dir_deg"],
+                "gust": whole(max((g for g in gusts if g is not None), default=None)),
+                "wave_ft": None if wave is None else wave * 3.28084,
+                "period": whole(forecast["wave_period_s"]),
+                "wave_dir": forecast["wave_dir_deg"],
+                "sky": sky,
+                "status": forecast["status"],
+                "wave_status": forecast["wave_status"],
+            }
+            if ahead <= selected:
+                chosen = row
+            rows.append(row)
+        days.append(
+            {
+                "at": rows[0]["at"],
+                "rows": rows,
+                "wind_range": value_range(row["wind"] for row in rows),
+                "wave_range": value_range(row["wave_ft"] for row in rows),
+                "sunrise": rows[0]["sky"]["sunrise"],
+                "sunset": rows[0]["sky"]["sunset"],
+            }
+        )
+    if chosen:
+        chosen["selected"] = True
+    now = weather.forecast(spot.id, start)
+    wind = {key: now.get(key) for key in ("status", "source", "fetched_at", "backup")}
+    waves = {key: now.get("wave_" + key) for key in ("status", "source", "fetched_at", "backup")}
+    return {
+        "days": days,
+        "wind": wind,
+        "waves": waves,
+        "stale": "stale" in (wind["status"], waves["status"]),
+    }
 
 
 def map_spots(items):
@@ -286,17 +371,14 @@ def detail(request: Request, spot_id: str):
         }
         for i in range(49)
     ]
-    checkin_count = counts().get(spot_id, 0)
     conditions_template = templates.env.get_template("forecast_conditions.html")
-    rating_template = templates.env.get_template("forecast_rating.html")
     forecast_timeline = []
     for hour, row in enumerate(hourly):
         hour_at = start + timedelta(hours=hour)
-        item = present(spot, hour_at, checkin_count, forecast=row)
+        item = present(spot, hour_at, forecast=row)
         context = {
             "item": item,
             "fc": row,
-            "rating": item["rating"],
             "conditions": row["conditions"],
             "at": row["time"],
             "demo": weather.demo,
@@ -304,30 +386,23 @@ def detail(request: Request, spot_id: str):
         forecast_timeline.append(
             {
                 **forecast_labels(hour_at, hour),
+                "wind_color": wind_style(whole(row["wind_kts"]))["color"],
                 "conditions_html": conditions_template.render(**context),
-                "rating_html": rating_template.render(**context),
             }
         )
-    associated = {station["id"] for station in STATIONS if station["scope"] == "basin"}
-    if spot_id.startswith("sheboygan"):
-        associated.add("SGNW3")
-    elif spot_id == "port-washington":
-        associated.add("PWAW3")
     return render(
         request,
         "spot.html",
-        item=present(spot, at, checkin_count, forecast=hourly[h]),
+        item=present(spot, at, forecast=hourly[h]),
         conditions=conditions_at(weather, spot_id, at),
-        hourly=hourly,
+        outlook=daily_forecast(spot, start, h),
         forecast_timeline=forecast_timeline,
         daylight_events=daylight_events(spot, start),
         daylight_reference=spot.name,
+        wind_gradient=wind_track([hour["wind_color"] for hour in forecast_timeline]),
         wind_legend=WIND_LEGEND,
-        stations=[s for s in weather.stations() if s["id"] in associated],
         h=h,
         at=stamp(at),
-        notes_enabled=bool(os.getenv("NOTES_ADMIN_PASSWORD")),
-        notes_error=request.query_params.get("notes_error") == "1",
     )
 
 
