@@ -932,7 +932,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .lake-map {
-  height:425px;
+  height:clamp(425px,calc(100vh - 360px),600px);
   background:#122229;
   position:relative;
   isolation:isolate
@@ -998,59 +998,96 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   color:var(--accent)
 }
 
-.map-marker {
-  border:0;
-  background:none!important
-}
-
-.map-marker span {
-  display:flex;
-  width:30px;
-  height:30px;
-  background:var(--accent);
-  color:#102a27;
-  align-items:center;
-  justify-content:center;
-  border:2px solid #123c38;
+.spot-marker .spot-dot {
+  position:absolute;
+  inset:8px;
   border-radius:50%;
-  font-size:0.8125rem;
-  font-weight:700;
-  box-shadow:0 2px 7px #0008
+  background:var(--accent);
+  box-shadow:0 0 0 5px #99dfcc33,0 0 18px 5px #99dfcc88
 }
 
-.map-marker.unrated span {
-  background:#a3b1b5;
-  color:#15272e
+.spot-label {
+  position:absolute;
+  right:33px;
+  top:15px;
+  transform:translateY(calc(-50% + var(--shift,0px)));
+  color:#eef6f3;
+  font:600 .8125rem/1.2 var(--body);
+  text-align:right;
+  white-space:nowrap;
+  text-shadow:0 0 3px #0c171c,0 0 4px #0c171c,0 0 9px #0c171c
 }
 
-.buoy-marker span {
-  display:flex;
-  width:23px;
-  height:23px;
-  align-items:center;
-  justify-content:center;
-  background:var(--amber);
-  border:2px solid #553b24;
-  color:#332416;
-  font-size:0.8125rem;
-  border-radius:4px
+.spot-label span,.spot-label b {
+  display:block
+}
+
+.spot-label b {
+  color:var(--accent);
+  font-weight:700
+}
+
+.spot-lead {
+  position:absolute;
+  left:15px;
+  top:15px;
+  width:var(--lead,0);
+  height:1px;
+  background:#99dfcc80;
+  transform:rotate(var(--angle,0rad));
+  transform-origin:0 0
+}
+
+.buoy-marker i {
+  position:absolute;
+  inset:7px;
+  transform:rotate(45deg);
+  border:2px solid var(--amber);
+  background:#0c171c99;
+  box-shadow:0 0 10px #e6b67966
+}
+
+.buoy-marker.resting i {
+  opacity:.5;
+  box-shadow:none
+}
+
+.spot-marker:focus-visible,.buoy-marker:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+  border-radius:8px
 }
 
 .map-popup h3 {
-  font-size:0.875rem;
-  margin-bottom:8px;
-  color:#142d33
+  font-size:1rem;
+  margin-bottom:6px
 }
 
-.map-popup p {
-  font-size:0.875rem;
+.leaflet-popup-content .map-popup p {
+  font-size:.875rem;
   margin:4px 0
 }
 
+.map-popup .map-popup-row {
+  display:flex;
+  justify-content:space-between;
+  gap:18px
+}
+
 .map-popup a {
-  color:#146054;
-  display:inline-block;
-  margin-top:9px
+  display:block;
+  margin-top:12px;
+  padding:11px 14px;
+  border-radius:8px;
+  text-align:center;
+  font-weight:600
+}
+
+.station-rest {
+  margin:2px 0 14px;
+  color:var(--muted);
+  font-size:.875rem;
+  line-height:1.6
 }
 
 .leaflet-container {
@@ -2501,8 +2538,78 @@ textarea {
   box-shadow:0 2px 8px #0003
 }
 
+/* Tint the standard OpenStreetMap tiles to match the site. Leaflet’s own stylesheet
+   loads later, so its parts need the extra class to be restyled. */
 .leaflet-tile-pane {
-  filter:saturate(.55) brightness(.82)
+  filter:grayscale(1) invert(1) sepia(1) hue-rotate(128deg) saturate(1.5) brightness(.62) contrast(.92)
+}
+
+.site-polish .leaflet-container {
+  background:#0c171c
+}
+
+/* Overlap tiles by a pixel to hide the seams between them. */
+.site-polish .leaflet-container img.leaflet-tile {
+  width:257px!important;
+  height:257px!important;
+  mix-blend-mode:normal
+}
+
+.leaflet-pane.leaflet-shore-pane {
+  transition:opacity .25s
+}
+
+.site-polish .leaflet-container .leaflet-control-attribution {
+  background:#0f191fd9;
+  color:#9fb4b4
+}
+
+.site-polish .leaflet-container .leaflet-control-attribution a {
+  color:var(--accent)
+}
+
+.site-polish .leaflet-container .leaflet-bar a,.site-polish .leaflet-container .leaflet-control-layers {
+  background-color:#16262d;
+  color:var(--accent);
+  border-color:#31464e
+}
+
+.site-polish .leaflet-container .leaflet-bar a:hover {
+  background-color:#20363e
+}
+
+.site-polish .leaflet-container .leaflet-bar a.leaflet-disabled {
+  background-color:#132128;
+  color:#5f7577
+}
+
+.site-polish .leaflet-container .leaflet-control-layers-toggle {
+  filter:invert(1) hue-rotate(120deg) brightness(1.1)
+}
+
+.site-polish .leaflet-container .leaflet-control-layers-expanded {
+  color:#dfe9e6
+}
+
+.site-polish .leaflet-container .leaflet-popup-content-wrapper,.site-polish .leaflet-container .leaflet-popup-tip {
+  background:#16262d;
+  color:#dfe9e6;
+  box-shadow:0 0 0 1px #3c575e,0 8px 26px #000a
+}
+
+@media(max-width:700px) {
+  #lake-map.lake-map {
+    height:360px
+  }
+
+  .map-extent-button {
+    margin-bottom:34px!important
+  }
+
+  /* Give an open bubble the whole map; the controls return when it closes. */
+  .popup-open .leaflet-top,.popup-open .leaflet-bottom.leaflet-left {
+    visibility:hidden
+  }
 }
 
 .conditions-time {

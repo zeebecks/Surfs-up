@@ -2,12 +2,12 @@
 {% from 'components.html' import station_card, time_controls %}
 {% from 'icons.html' import icon %}
 {% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="/static/home.css">
+<link rel="stylesheet" href="{{ asset('home.css') }}">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer>
 </script>
-<script src="/static/home-forecast.js" defer>
+<script src="{{ asset('home-forecast.js') }}" defer>
 </script>
-<script src="/static/map.js" defer>
+<script src="{{ asset('map.js') }}" defer>
 </script>{% endblock %}
 {% block content %}
 <div class="home-shell">
@@ -22,7 +22,7 @@
 <span>
 <strong>06</strong> local spots</span>
 <span>
-<strong>{{ '%02d' | format(stations | selectattr('scope', 'equalto', 'basin') | list | length) }}</strong> offshore buoys</span>
+<strong>{{ '%02d' | format(stations | selectattr('scope', 'equalto', 'basin') | list | length) }}</strong> lake buoys</span>
 <a href="#spot-list">View spots <span aria-hidden="true">↓</span>
 </a>
 </div>
@@ -90,7 +90,7 @@
 <span>Windy</span>
 </button>
 </div>
-<div id="lake-map" class="lake-map" hidden>
+<div id="lake-map" class="lake-map" data-outline="{{ asset('lake-michigan.json') }}"{% if forecast_timeline is defined %} data-when="{{ forecast_timeline[h].local_label }}"{% endif %} hidden>
 <p class="map-fallback">Loading the map. Every spot is also listed alongside it.</p>
 </div>
 <div id="windy-map" class="lake-map" data-src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricWind=kt&zoom=7&overlay=wind&product=ecmwf&level=surface&lat=44.0&lon=-87.1">
@@ -103,7 +103,7 @@
 <i class="legend-buoy">
 </i> Buoys & stations</span>
 </div>
-<p class="map-note">Spot markers show the selected forecast’s wind setup. Windy has its own model and time controls.</p>
+<p class="map-note">Spots show wave height and period for the time on the slider. Tap one for wind and its surf estimate. Windy has its own model and time controls.</p>
 <a class="map-resource" href="https://www.windy.com/?43.900,-87.200,7" target="_blank" rel="noopener noreferrer">Open the full Windy map <span aria-hidden="true">↗</span>
 </a>
 </aside>
@@ -117,11 +117,12 @@
 <a class="text-link" href="/buoys">All buoys & wind <span aria-hidden="true">↗</span>
 </a>
 </div>
-<div class="basin-grid">{% for station in stations if station.scope == 'basin' %}{{ station_card(station, true) }}{% endfor %}</div>
+<div class="basin-grid">{% for station in offshore %}{{ station_card(station, true) }}{% endfor %}</div>
+{% if wintering %}<p class="section-note">Out for the winter: {{ wintering | map(attribute='name') | join(' and ') }}. Shore wind stations are filling in until {{ 'they return' if wintering | length > 1 else 'it returns' }}.</p>{% endif %}
 <p class="section-note">Measured waves and wind across the lake help reveal the bigger setup. Offshore readings are regional context, not a report from the beach.</p>
 </section>
 </div>
-<script id="map-spots" type="application/json">[{% for item in items %}{"id":{{ item.spot.id | tojson }},"name":{{ item.spot.name | tojson }},"lat":{{ item.spot.lat }},"lng":{{ item.spot.lng }},"score":{{ item.rating.wind_score | tojson }},"wind":{{ item.forecast.wind_kts | tojson }},"direction":{{ item.forecast.wind_dir_deg | tojson }}}{% if not loop.last %},{% endif %}{% endfor %}]</script>
+<script id="map-spots" type="application/json">{{ map_spots | tojson }}</script>
 {% if forecast_timeline is defined %}<script id="forecast-timeline" type="application/json">{{ forecast_timeline | tojson }}</script>{% endif %}
 <script id="station-data" type="application/json">{{ station_data | tojson }}</script>
 {% endblock %}

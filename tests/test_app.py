@@ -3,9 +3,10 @@
 import asyncio
 import atexit
 import os
+import re
 import tempfile
 import unittest
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs, urlsplit
@@ -30,6 +31,7 @@ from app.services.weather import (
     WeatherStore,
     add_nws_gusts,
     blend_wind,
+    buoy_rest,
     direction,
     parse_ndbc,
     parse_nws,
@@ -410,7 +412,7 @@ class CacheTests(Base):
         self.assertEqual(store.fetch_buoy.await_count, len(STATIONS))
         self.assertEqual(
             {call.args[1]["id"] for call in store.fetch_buoy.await_args_list},
-            {"45002", "45214", "45210", "SGNW3", "PWAW3"},
+            {"45002", "45214", "45210", "45218", "45013", "KWNW3", "SGNW3", "PWAW3"},
         )
 
     def test_forecasts_saved_from_previous_sources_are_replaced(self):
@@ -462,6 +464,48 @@ class CacheTests(Base):
         self.assertEqual(station["status"], "fresh")
         self.assertEqual(station["measurements"]["wave_height_m"]["status"], "stale")
         self.assertEqual(station["measurements"]["wave_height_m"]["time"], old)
+
+    def test_seasonal_buoys_rest_only_in_the_cold_months_after_a_real_gap(self):
+        buoy, shore = {"returns": "in May"}, {}
+        december = datetime(2026, 12, 24, tzinfo=timezone.utc)
+        july = datetime(2026, 7, 10, tzinfo=timezone.utc)
+        for station, now, days, expected in (
+            (buoy, december, 40, "winter"),
+            (buoy, december, 2, None),
+            (buoy, july, 40, None),
+            (buoy, december, 370, "missing"),
+            (shore, december, 40, None),
+        ):
+            with self.subTest(now=now, days=days):
+                seen = stamp(now - timedelta(days=days))
+                self.assertEqual(buoy_rest(station, seen, now), expected)
+        self.assertIsNone(buoy_rest(buoy, None, december))
+
+    def test_removed_buoy_file_is_not_an_outage_and_keeps_the_last_reading(self):
+        store = WeatherStore()
+        seen = "2026-11-11T22:30:00+00:00"
+        store.records["buoy:45002"] = {"measurements": {}, "last_seen": seen}
+        by_id = {station["id"]: station for station in STATIONS}
+
+        async def fetch(station_id):
+            transport = httpx.MockTransport(lambda request: httpx.Response(404, request=request))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await store.fetch_buoy(client, by_id[station_id])
+
+        self.assertEqual(asyncio.run(fetch("45002"))["last_seen"], seen)
+        with self.assertRaises(httpx.HTTPStatusError):
+            asyncio.run(fetch("SGNW3"))
+
+    def test_last_seen_reaches_past_the_readings_window(self):
+        raw = (
+            "#YY MM DD hh mm WDIR WSPD GST WVHT DPD MWD WTMP\n"
+            "2026 11 12 00 00 MM MM MM MM MM MM MM\n"
+            "2026 11 11 22 30 40 4.0 7.0 MM MM MM 10.5\n"
+        )
+        data = parse_ndbc(raw, now=datetime(2026, 12, 24, tzinfo=timezone.utc))
+        self.assertEqual(data["last_seen"], "2026-11-11T22:30:00+00:00")
+        self.assertEqual(data["history"], [])
+        self.assertIsNone(data["measurements"]["wind_kts"])
 
     def test_wave_only_station_status_uses_observations_and_their_age(self):
         for hours, expected in ((0, "fresh"), (3, "stale")):
@@ -593,7 +637,49 @@ class RouteTests(Base):
                         self.assertIn("Waves (ft)", card)
                         self.assertIn("<td>5.2</td>", card)
                 self.assertNotIn("45007", response.text)
-        self.assertIn("<strong>03</strong> offshore buoys", self.client.get("/").text)
+        self.assertIn("<strong>05</strong> lake buoys", self.client.get("/").text)
+
+    def test_page_code_is_linked_by_version_so_browsers_cannot_reuse_old_files(self):
+        for path in ("/", "/buoys", "/crew", "/about", f"/spots/{self.spot.id}"):
+            page = self.client.get(path).text
+            links = re.findall(r'"(/static/[^"]+\.(?:js|css|json)[^"]*)"', page)
+            self.assertTrue(links)
+            for link in links:
+                self.assertRegex(link, r"\?v=[0-9a-f]+$")
+                self.assertEqual(self.client.get(link).status_code, 200, link)
+
+    def test_wintering_buoys_say_so_and_shore_stations_fill_in(self):
+        winter = datetime(2026, 12, 24, 4, tzinfo=timezone.utc)
+        observed = stamp(winter)
+        for station_id, seen in (("45002", "2026-11-11"), ("45210", "2026-11-15")):
+            weather.records[f"buoy:{station_id}"] = {
+                "measurements": {},
+                "last_seen": f"{seen}T18:00:00+00:00",
+            }
+        for station_id in ("45214", "KWNW3", "SGNW3"):
+            weather.records[f"buoy:{station_id}"] = {
+                "measurements": {"wind_kts": {"value": 12, "time": observed}},
+                "last_seen": observed,
+            }
+        with (
+            patch("app.services.weather.utcnow", return_value=winter),
+            patch("app.routers.ui.utcnow", return_value=winter),
+        ):
+            home = self.client.get("/").text
+            buoys = self.client.get("/buoys").text
+        self.assertIn("Out for the winter: North Michigan and Rawley Point East.", home)
+        for station_id in ("45214", "KWNW3", "SGNW3"):
+            self.assertIn(f'id="station-{station_id}"', home)
+        for station_id in ("45002", "45210", "45218"):
+            self.assertNotIn(f'id="station-{station_id}"', home)
+        card = buoys.split('id="station-45002"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Out for the winter", card)
+        self.assertIn("Last reading Nov 11 · Usually back in May", card)
+        self.assertNotIn("Not reported", card)
+        missing = buoys.split('id="station-45218"', 1)[1].split("</article>", 1)[0]
+        self.assertIn("Last reading Dec 18, 2025", missing)
+        self.assertNotIn("winter", missing)
+        self.assertLess(buoys.index("station-45214"), buoys.index("station-45002"))
 
     def test_saved_notes_never_reach_the_page_as_markup(self):
         with patch.dict(os.environ, {"NOTES_ADMIN_PASSWORD": "test-password"}):

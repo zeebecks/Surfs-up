@@ -4,18 +4,18 @@
   --detail-panel:#172a32
 }
 
-/* Leaflet popups have a light surface, including inside dark content panels. */
-.site-polish .leaflet-popup-content {
-  color:#142d33
+.site-polish .leaflet-popup-content .map-popup h3,.site-polish .leaflet-popup-content .map-popup strong {
+  color:#eef6f3
 }
 
 .site-polish .leaflet-popup-content .map-popup p {
-  color:#334b52;
-  line-height:1.65
+  color:#b6c7c7;
+  line-height:1.5
 }
 
 .site-polish .leaflet-popup-content .map-popup a {
-  color:#146054
+  background:var(--accent);
+  color:#102a27
 }
 
 .site-polish .reading-history summary {

@@ -1,9 +1,9 @@
 {% extends 'base.html' %}{% from 'components.html' import station_card %}{% from 'icons.html' import icon %}
 {% block title %}Buoys & wind · SurfsUP{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/pages.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% block head %}<link rel="stylesheet" href="{{ asset('pages.css') }}"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer>
 </script>
-<script src="/static/map.js" defer>
+<script src="{{ asset('map.js') }}" defer>
 </script>{% endblock %}
 {% block content %}
 <div class="secondary-page buoys-page">
@@ -19,7 +19,7 @@
 <p>Measured wind speed and direction, plus wave heights and water temperatures where available. Check each reading’s timestamp. A dash means missing data, never calm conditions.</p>
 <a class="secondary-button sensor-link" href="https://seagull.glos.org/" target="_blank" rel="noopener noreferrer">Explore more sensors <span>GLOS Seagull ↗</span></a>
 </div>
-<div id="lake-map" class="buoy-map">
+<div id="lake-map" class="buoy-map" data-outline="{{ asset('lake-michigan.json') }}">
 <p class="map-fallback">Station locations are linked in the cards below.</p>
 </div>
 </div>
@@ -31,7 +31,7 @@
 <div class="panel-heading">
 <span class="section-emblem">{{ icon('buoy') }}</span><div>
 <p class="eyebrow">ACROSS LAKE MICHIGAN</p>
-<h2>Offshore Buoys</h2>
+<h2>Lake buoys</h2>
 </div></div>
 <span class="subtle-label">NOAA NDBC · refreshed about every 10 min</span>
 </div>

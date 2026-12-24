@@ -148,7 +148,10 @@ class ForecastSliderTests(Base):
                 self.assertIsNotNone(item["surf_score"])
             for marker in snapshot["map_spots"]:
                 self.assertEqual(marker["wind"], 15 + hour)
-                self.assertIsNotNone(marker["score"])
+                self.assertIsNotNone(marker["wave_ft"])
+                card = next(item for item in snapshot["items"] if item["id"] == marker["id"])
+                self.assertEqual(marker["score"], card["surf_score"])
+                self.assertEqual(marker["score_label"], "Surf estimate")
 
     def test_temperature_and_daylight_follow_local_midnight_when_scrubbing(self):
         self.seed_forecasts()

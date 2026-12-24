@@ -14,12 +14,15 @@
   <div class="card-eyebrow">
 <span>{% if detail %}{{ icon('buoy' if station.scope == 'basin' else 'wind') }}{% endif %}{{ station.kind }} <span class="mono">/ {{ station.id }}</span>
 </span>
-<span class="status {{ station.status }}">{{ 'Reporting' if station.status == 'fresh' else 'Sample data' if station.status == 'demo' else 'Older readings' if station.status == 'stale' else 'No recent readings' }}</span>
+<span class="status {{ station.status }}">{{ 'Reporting' if station.status == 'fresh' else 'Sample data' if station.status == 'demo' else 'Older readings' if station.status == 'stale' else 'Out for the winter' if station.rest == 'winter' else 'Not reporting' if station.rest else 'No recent readings' }}</span>
 </div>
   <h3>
 <a href="{{ station.url }}" target="_blank" rel="noopener noreferrer">{{ station.name }} <span class="outward" aria-hidden="true">↗</span>
 </a>
 </h3>
+  {% if station.rest %}
+  <p class="station-rest">Last reading {{ station.last_seen | localtime('%b %-d' if station.rest == 'winter' else '%b %-d, %Y') }}{% if station.rest == 'winter' %} · Usually back {{ station.returns }}{% else %} · It hasn’t reported since. Readings will show here if it returns.{% endif %}</p>
+  {% else %}
   {% if station.scope == 'basin' %}
   <div class="station-secondary station-waves">
     <div><span class="metric-label">{% if detail %}{{ icon('wave') }}{% endif %}Wave height</span>{{ reading(station.measurements.get('wave_height_m'), 'ft', 3.28084, 0, 1) }}</div>
@@ -43,6 +46,7 @@
   </div>
   {% else %}
   <p class="data-caption">Wind not reported in the latest observations.</p>
+  {% endif %}
   {% endif %}
   {% if not compact %}
   {% if station.scope != 'basin' %}

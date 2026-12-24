@@ -2,7 +2,7 @@
 {% from 'spot_icons.html' import icon %}
 {% set fc = item.forecast %}
 {% block title %}{{ item.spot.name }} · SurfsUP{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/spot.css"><script src="/static/spot-forecast.js" defer></script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ asset('spot.css') }}"><script src="{{ asset('spot-forecast.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div class="spot-detail-shell">
 <a class="back-link" href="/?h={{ h }}">← All spots</a>

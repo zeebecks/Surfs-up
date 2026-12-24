@@ -8,6 +8,7 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from threading import RLock
+from zoneinfo import ZoneInfo
 
 import httpx
 from sqlalchemy import text
@@ -22,7 +23,11 @@ REFRESH_SECONDS = 600
 FORECAST_DAYS = 7  # UTC days; always covers the five local days on spot pages.
 FORECAST_MAX_AGE = timedelta(hours=3)
 OBS_MAX_AGE = timedelta(hours=2)
+LOCAL_TIME = ZoneInfo("America/Chicago")
 LAKE_RUN_MAX_AGE = timedelta(hours=14)  # Runs are six hours apart; tolerates a missed one.
+BUOY_WINTER = {10, 11, 12, 1, 2, 3, 4, 5}  # Months when seasonal buoys come ashore.
+BUOY_QUIET = timedelta(days=3)  # Shorter gaps are outages, not the end of a season.
+BUOY_SEASON = timedelta(days=240)  # Silent for longer than this means it missed a season.
 GFS_CELL = 0.1171875  # Degrees between points on the 13 km GFS grid.
 
 STATIONS = [
@@ -34,6 +39,7 @@ STATIONS = [
         lng=-86.411,
         context="Northern basin · watch northerly wind building down the lake",
         scope="basin",
+        returns="in May",
     ),
     dict(
         id="45214",
@@ -52,6 +58,39 @@ STATIONS = [
         lng=-87.050,
         context="Off Rawley Point · measured waves east of the Two Rivers area",
         scope="basin",
+        returns="in May",
+    ),
+    dict(
+        id="45218",
+        name="Off Sheboygan",
+        kind="Nearshore buoy",
+        lat=43.731,
+        lng=-87.624,
+        context="About 4 miles off the Elbow · waves, wind, and water temperature",
+        scope="basin",
+        returns="in May or June",
+        # NOAA removes a station's live file after about 45 silent days.
+        last_known="2025-12-18T18:20:00+00:00",
+    ),
+    dict(
+        id="45013",
+        name="Atwater Park, Milwaukee",
+        kind="Nearshore buoy",
+        lat=43.098,
+        lng=-87.850,
+        context="South of Port Washington · waves, wind, and water temperature",
+        scope="basin",
+        returns="in April",
+        home=False,
+    ),
+    dict(
+        id="KWNW3",
+        name="Kewaunee",
+        kind="Coastal wind station",
+        lat=44.465,
+        lng=-87.496,
+        context="Local wind context for Kewaunee; not a breaking-wave measurement",
+        scope="local",
     ),
     dict(
         id="SGNW3",
@@ -268,6 +307,7 @@ def parse_ndbc(raw, now=None):
         "WTMP": ("water_temp_c", 1, -5, 45),
     }
     rows = []
+    last_seen = None
     for line in lines:
         if not line or line.startswith("#"):
             continue
@@ -279,7 +319,7 @@ def parse_ndbc(raw, now=None):
             observed = datetime(year, month, day, hour, minute, tzinfo=UTC)
         except (ValueError, TypeError):
             continue
-        if observed > now + timedelta(minutes=5) or now - observed > timedelta(hours=24):
+        if observed > now + timedelta(minutes=5):
             continue
         values = dict(zip(header, parts))
         row = {"time": stamp(observed)}
@@ -289,13 +329,32 @@ def parse_ndbc(raw, now=None):
             if values.get(key) in {"99.0", "99.00", "999", "999.0", "9999"}:
                 v = None
             row[target] = round(v * factor, 3) if v is not None else None
-        rows.append(row)
+        if any(row[target] is not None for target, *_ in fields.values()):
+            last_seen = max(last_seen or observed, observed)
+        if now - observed <= timedelta(hours=24):
+            rows.append(row)
     rows.sort(key=lambda row: row["time"], reverse=True)
     latest = {}
     for target, *_ in fields.values():
         match = next((row for row in rows if row[target] is not None), None)
         latest[target] = {"value": match[target], "time": match["time"]} if match else None
-    return {"measurements": latest, "history": rows[:150]}
+    return {
+        "measurements": latest,
+        "history": rows[:150],
+        "last_seen": stamp(last_seen) if last_seen else None,
+    }
+
+
+def buoy_rest(station, last_seen, now):
+    """Say why a seasonal buoy is quiet: ashore for winter, or absent for a whole season."""
+    if not station.get("returns") or not last_seen:
+        return None
+    quiet = now - parse_time(last_seen)
+    if quiet > BUOY_SEASON:
+        return "missing"
+    if quiet > BUOY_QUIET and now.astimezone(LOCAL_TIME).month in BUOY_WINTER:
+        return "winter"
+    return None
 
 
 class WeatherStore:
@@ -562,8 +621,14 @@ class WeatherStore:
 
     async def fetch_buoy(self, client, station):
         response = await client.get(f"https://www.ndbc.noaa.gov/data/realtime2/{station['id']}.txt")
+        origin = {"source": "NOAA NDBC", "source_url": station["url"]}
+        previous = (self.get(f"buoy:{station['id']}") or {}).get("last_seen")
+        if response.status_code == 404 and station.get("returns"):
+            # A seasonal buoy's file disappears once it has been ashore for a while.
+            return {"measurements": {}, "history": [], "last_seen": previous, **origin}
         response.raise_for_status()
-        return {**parse_ndbc(response.text), "source": "NOAA NDBC", "source_url": station["url"]}
+        data = parse_ndbc(response.text)
+        return {**data, "last_seen": data["last_seen"] or previous, **origin}
 
     def forecast(self, spot_id, at):
         result = {
@@ -639,9 +704,12 @@ class WeatherStore:
                 (state for state in ("demo", "fresh", "stale") if state in statuses),
                 "unavailable",
             )
+            last_seen = data.get("last_seen") or station.get("last_known")
             result.append(
                 {
                     **station,
+                    "last_seen": last_seen,
+                    "rest": buoy_rest(station, last_seen, now) if status == "unavailable" else None,
                     "measurements": measurements,
                     "history": data.get("history", []),
                     "status": status,
@@ -653,8 +721,6 @@ class WeatherStore:
 
     def load_demo(self, spots):
         """Explicit in-memory fixtures; never persist demo readings into the live cache."""
-        from zoneinfo import ZoneInfo
-
         now = utcnow().replace(minute=0, second=0, microsecond=0)
         self.demo = True
         for i, spot in enumerate(spots):
@@ -683,7 +749,7 @@ class WeatherStore:
                 self.records[f"{kind}:{spot.id}"] = dict(
                     rows=data, source="Demo fixture", fetched_at=stamp(now), attempted_at=stamp(now)
                 )
-            local = now.astimezone(ZoneInfo("America/Chicago"))
+            local = now.astimezone(LOCAL_TIME)
             days = {}
             for offset in range(FORECAST_DAYS):
                 day = local + timedelta(days=offset)

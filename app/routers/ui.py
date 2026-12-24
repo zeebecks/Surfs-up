@@ -3,6 +3,7 @@ import hmac
 import os
 import secrets
 from datetime import datetime, time, timedelta, timezone
+from pathlib import Path
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
@@ -64,7 +65,13 @@ def localtime(value, fmt="%a %-I:%M %p %Z"):
         return "Unknown time"
 
 
+def asset(name):
+    """Link a static file by its last change, so browsers never pair new pages with old code."""
+    return f"/static/{name}?v={Path('app/static', name).stat().st_mtime_ns // 1_000_000:x}"
+
+
 templates.env.filters.update(cardinal=cardinal, age=age, localtime=localtime, wind_style=wind_style)
+templates.env.globals.update(asset=asset)
 
 
 def _today_utc_bounds():
@@ -258,12 +265,36 @@ def map_spots(items):
             "name": item["spot"].name,
             "lat": item["spot"].lat,
             "lng": item["spot"].lng,
-            "score": item["rating"]["wind_score"],
+            # The same score the spot card shows, so the two never disagree.
+            "score": item["rating"]["surf_score"]
+            if item["rating"]["surf_score"] is not None
+            else item["rating"]["wind_score"],
+            "score_label": "Surf estimate"
+            if item["rating"]["surf_score"] is not None
+            else "Wind setup",
+            "bucket": item["rating"]["bucket"],
             "wind": item["forecast"]["wind_kts"],
+            "gust": item["forecast"]["gust_kts"],
             "direction": item["forecast"]["wind_dir_deg"],
+            "wave_ft": round(item["forecast"]["wave_height_m"] * 3.28084, 1)
+            if item["forecast"]["wave_height_m"] is not None
+            else None,
+            "period": whole(item["forecast"]["wave_period_s"]),
+            "wave_dir": item["forecast"]["wave_dir_deg"],
+            "stale": "stale" in (item["forecast"]["status"], item["forecast"]["wave_status"]),
         }
         for item in items
     ]
+
+
+def home_stations(stations):
+    """Offshore buoys, with nearby wind stations standing in while any are out of the water."""
+    buoys = [s for s in stations if s["scope"] == "basin" and s.get("home", True)]
+    awake = [s for s in buoys if not s["rest"]]
+    if len(awake) == len(buoys):
+        return awake, []
+    shore = [s for s in stations if s["id"] in {"KWNW3", "SGNW3"}]
+    return awake + shore, [s for s in buoys if s["rest"] == "winter"]
 
 
 def accepts_gzip(request):
@@ -343,17 +374,21 @@ def home(request: Request):
                 "map_spots": map_spots(items),
             }
         )
+    stations = weather.stations()
+    offshore, wintering = home_stations(stations)
     return render(
         request,
         "index.html",
         items=selected_items,
+        map_spots=map_spots(selected_items),
+        offshore=offshore,
+        wintering=wintering,
         forecast_timeline=forecast_timeline,
         daylight_events=daylight_events(spots[0], start) if spots else [],
         daylight_reference=spots[0].name if spots else "",
-        stations=weather.stations(),
+        stations=stations,
         h=h,
         at=stamp(at),
-        station_count=sum(s["status"] in {"fresh", "demo"} for s in weather.stations()),
     )
 
 
@@ -408,7 +443,9 @@ def detail(request: Request, spot_id: str):
 
 @router.get("/buoys", response_class=HTMLResponse)
 def buoys(request: Request):
-    return render(request, "buoys.html", active="buoys", stations=weather.stations())
+    # Resting buoys go last so live readings come first.
+    stations = sorted(weather.stations(), key=lambda station: bool(station["rest"]))
+    return render(request, "buoys.html", active="buoys", stations=stations)
 
 
 @router.get("/about", response_class=HTMLResponse)

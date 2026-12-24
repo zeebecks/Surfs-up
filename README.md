@@ -49,7 +49,7 @@ See [.env.example](.env.example) for all settings. Saved field reports stay in t
 | [NWS API](https://www.weather.gov/documentation/services-web-api) | Labeled backup wind |
 | [Open-Meteo Marine](https://open-meteo.com/en/docs/marine-weather-api) | Labeled backup waves (`ecmwf_wam`, peak period); water-cell selection with a distance check |
 | [Open-Meteo Weather](https://open-meteo.com/en/docs) | Air temperature, sky, sunrise and sunset |
-| [NOAA NDBC](https://www.ndbc.noaa.gov/) | Stations 45002, 45214, 45210, SGNW3, and PWAW3 |
+| [NOAA NDBC](https://www.ndbc.noaa.gov/) | Stations 45002, 45214, 45210, 45218, 45013, KWNW3, SGNW3, and PWAW3 |
 | [Windy](https://www.windy.com/) | Independent embedded wind map with its own timeline |
 | [Windfinder](https://www.windfinder.com/) | Additional forecast links on supported spot pages |
 | [GLOS Seagull](https://seagull.glos.org/) | Link to discover additional local observing platforms; not yet ingested |
@@ -57,6 +57,10 @@ See [.env.example](.env.example) for all settings. Saved field reports stay in t
 Wind is interpolated between the four GFS grid points around each spot. Waves come from the lake-model cell nearest each spot (at most 5 km away). NOAA publishes long-range wave runs four times a day; the app downloads one small box (about 1 MB) per run, shared by all spots, and decodes it in [lake_waves.py](app/services/lake_waves.py). Forecast output is **not** a measurement of waves breaking at the beach.
 
 The southern buoy is [South Michigan Spotter (45214)](https://www.ndbc.noaa.gov/station_page.php?station=45214), replacing 45007. [Rawley Point East (45210)](https://www.ndbc.noaa.gov/station_page.php?station=45210) adds wave observations east of the Two Rivers area. Both can report waves without wind; their cards and map popups show the available measurements.
+
+Seasonal buoys come ashore for winter. When one has been silent for three days between October and May, its card says "Out for the winter" with its last reading and usual return month; NOAA deleting its live file (about 45 days in) is not treated as an outage. Silent for more than eight months reads "Not reporting" instead. The note clears as soon as readings return. While any home page buoy is out, the Kewaunee and Sheboygan wind stations fill in. The Sheboygan buoy (45218) last reported on December 18, 2025.
+
+The spots map uses standard OpenStreetMap tiles tinted with CSS. Its glowing shoreline is `app/static/lake-michigan.json`, a simplified outline from [Natural Earth](https://www.naturalearthdata.com/) (public domain) that fades out as you zoom in.
 
 A station does not need every sensor to be useful. Wave height appears on every offshore card, including the homepage. Station status reflects available readings; each field retains its own freshness label. Each sensor retains its own observation time; a missing field is never interpreted as zero. Observations older than two hours are labeled stale. The parser looks back at most 24 hours for each sensor; cached readings can remain visible beyond that during an outage, with their original age.
 
