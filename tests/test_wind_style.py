@@ -3,6 +3,7 @@
 import re
 import unittest
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from unittest.mock import patch
 
 from fastapi.testclient import TestClient
@@ -11,6 +12,18 @@ from test_app import Base
 from app.main import app
 from app.services.weather import stamp, weather
 from app.services.wind_style import WIND_LEGEND, wind_style, wind_track
+
+STATIC = Path("app/static")
+
+
+def theme_colors():
+    """The variables theme.css defines for each theme."""
+    css = (STATIC / "theme.css").read_text()
+    dark, light = re.findall(r"^:root[^{]*\{(.*?)^\}", css, re.M | re.S)
+    return {
+        name: dict(re.findall(r"(--[\w-]+):([^;\n]+)", block))
+        for name, block in (("dark", dark), ("light", light))
+    }
 
 
 class WindStyleTests(unittest.TestCase):
@@ -54,10 +67,23 @@ class WindStyleTests(unittest.TestCase):
             linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
             return sum(c * weight for c, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
 
-        for band in (*WIND_LEGEND, wind_style(None)):
-            with self.subTest(band=band["band"]):
-                ratio = (luminance(band["color"]) + 0.05) / (luminance(band["tint"]) + 0.05)
-                self.assertGreaterEqual(ratio, 4.5)
+        for theme, colors in theme_colors().items():
+            for band in (*WIND_LEGEND, wind_style(None)):
+                with self.subTest(theme=theme, band=band["band"]):
+                    color, tint = (colors[band[key][4:-1]] for key in ("color", "tint"))
+                    darker, lighter = sorted((luminance(color), luminance(tint)))
+                    self.assertGreaterEqual((lighter + 0.05) / (darker + 0.05), 4.5)
+
+    def test_both_themes_define_every_color_the_stylesheets_use(self):
+        themes = theme_colors()
+        self.assertEqual(themes["dark"].keys(), themes["light"].keys())
+        sheets = "".join(path.read_text() for path in STATIC.glob("*.css"))
+        scripts_and_pages = "".join(
+            path.read_text()
+            for path in (*STATIC.glob("*.js"), *Path("app/templates").glob("*.html"))
+        )
+        defined = set(re.findall(r"(--[\w-]+)[\"']?\s*[:,]", sheets + scripts_and_pages))
+        self.assertEqual(set(re.findall(r"var\((--[\w-]+)", sheets)) - defined, set())
 
     def test_slider_track_places_each_color_at_its_hour(self):
         track = wind_track(["#a", "#a", "#a", "#b", "#c"])

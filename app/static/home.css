@@ -1,16 +1,16 @@
 /* Coast overview: the same quiet surfaces and wind scale as the spot page. */
 .home-shell .hero-photo {
-  border:1px solid #9dcfc51c;
+  border:1px solid rgb(var(--accent-rgb) / .11);
   box-shadow:0 12px 32px #00000014
 }
 
 .home-shell .hero-meta>a {
   display:inline-flex;
   align-items:center;
-  border:1px solid #99dfcc30;
+  border:1px solid rgb(var(--accent-rgb) / .188);
   border-radius:8px;
   padding:7px 11px;
-  background:#99dfcc07
+  background:rgb(var(--accent-rgb) / .027)
 }
 
 .home-shell .spot-section {
@@ -27,7 +27,7 @@
   gap:4px;
   border:1px solid var(--detail-border);
   border-radius:11px;
-  background:#14252c
+  background:var(--inset)
 }
 
 .home-shell .filter-button {
@@ -43,12 +43,12 @@
 
 .home-shell .filter-button:hover {
   color:var(--text);
-  background:#ffffff07
+  background:rgb(var(--overlay-rgb) / .027)
 }
 
 .home-shell .filter-button.active {
   color:var(--accent);
-  background:#99dfcc14
+  background:rgb(var(--accent-rgb) / .078)
 }
 
 .home-shell .filter-button .spot-icon {
@@ -61,7 +61,7 @@
   border-radius:4px;
   margin:0;
   color:inherit;
-  background:#ffffff08
+  background:rgb(var(--overlay-rgb) / .031)
 }
 
 .home-shell .sort-label {
@@ -71,16 +71,16 @@
 .home-shell .sort-label select {
   border:1px solid var(--detail-border);
   border-radius:8px;
-  background:#172a32;
+  background:var(--detail-panel);
   padding:8px 10px;
   font-size:.8125rem;
   max-width:9rem
 }
 
 .home-shell .home-wind-key {
-  border:1px solid #31464e;
+  border:1px solid var(--detail-border);
   border-radius:9px;
-  background:#13242b;
+  background:var(--inset);
   margin-bottom:14px
 }
 
@@ -101,7 +101,7 @@
   display:flex;
   align-items:center;
   gap:7px;
-  color:#bbcccf;
+  color:var(--text-soft);
   font-size:.8125rem
 }
 
@@ -140,7 +140,7 @@
   display:grid;
   grid-template-columns:repeat(8,minmax(0,1fr));
   gap:9px;
-  border-top:1px solid #2a3e46;
+  border-top:1px solid var(--border);
   padding:13px 14px 8px
 }
 
@@ -148,7 +148,7 @@
   display:flex;
   align-items:center;
   gap:5px;
-  color:#bbcccf;
+  color:var(--text-soft);
   font-size:.8125rem;
   font-variant-numeric:tabular-nums;
   white-space:nowrap
@@ -177,13 +177,13 @@
   border-color:var(--detail-border);
   border-radius:14px;
   padding:21px 22px 0;
-  background:radial-gradient(ellipse at 0 0,#99dfcc08,transparent 65%),var(--detail-panel);
+  background:radial-gradient(ellipse at 0 0,rgb(var(--accent-rgb) / .031),transparent 65%),var(--detail-panel);
   box-shadow:0 8px 22px #0000000b;
   transition:border-color .2s,box-shadow .2s
 }
 
 .home-shell .spot-card:hover {
-  border-color:#608f87;
+  border-color:var(--accent-line);
   box-shadow:0 8px 24px #00000017
 }
 
@@ -211,17 +211,17 @@
 .home-shell .favorite-button {
   display:grid;
   place-items:center;
-  border:1px solid #344b51;
+  border:1px solid var(--detail-border);
   border-radius:50%;
   width:38px;
   height:38px;
   font-size:1.5rem;
-  background:#11232b50
+  background:var(--well)
 }
 
 .home-shell .favorite-button[aria-pressed=true] {
-  border-color:#99dfcc55;
-  background:#99dfcc09
+  border-color:rgb(var(--accent-rgb) / .333);
+  background:rgb(var(--accent-rgb) / .035)
 }
 
 .home-shell .spot-metrics {
@@ -242,7 +242,7 @@
   width:45px;
   height:45px;
   color:var(--wind-color);
-  border:1px solid #ffffff12;
+  border:1px solid rgb(var(--overlay-rgb) / .071);
   border-radius:50%;
   background:var(--wind-tint)
 }
@@ -294,7 +294,7 @@
 .home-shell .spot-metrics .metric-label .spot-icon {
   width:16px;
   height:16px;
-  color:#8db6b4
+  color:var(--icon)
 }
 
 .home-shell .wave-metric strong,
@@ -319,17 +319,17 @@
   align-items:center;
   gap:6px;
   padding:6px 9px;
-  border:1px solid #99dfcc2d;
+  border:1px solid rgb(var(--accent-rgb) / .176);
   border-radius:7px;
-  background:#99dfcc06;
+  background:rgb(var(--accent-rgb) / .024);
   color:var(--accent);
   font-size:.8125rem;
   transition:background .18s,border-color .18s
 }
 
 .home-shell .spot-forecast-link:hover {
-  background:#99dfcc14;
-  border-color:#99dfcc66
+  background:rgb(var(--accent-rgb) / .078);
+  border-color:rgb(var(--accent-rgb) / .4)
 }
 
 .home-shell .spot-forecast-link .spot-icon {
@@ -348,9 +348,9 @@
 
 .home-shell .map-panel {
   border-color:var(--detail-border);
-  border-top:2px solid #6caaa0;
+  border-top:2px solid var(--accent-rule);
   border-radius:14px;
-  background:radial-gradient(ellipse at 0 0,#99dfcc09,transparent 65%),var(--detail-panel);
+  background:radial-gradient(ellipse at 0 0,rgb(var(--accent-rgb) / .035),transparent 65%),var(--detail-panel);
   box-shadow:0 12px 30px #00000012
 }
 
@@ -377,16 +377,16 @@
 }
 
 .home-shell .map-switch button.active {
-  box-shadow:0 3px 12px #99dfcc14
+  box-shadow:0 3px 12px rgb(var(--accent-rgb) / .078)
 }
 
 .home-shell .map-switch button[data-map-tab='windy']:not(.active) {
-  background:linear-gradient(125deg,#253e49,#1b303a);
-  border-color:#699aa5
+  background:linear-gradient(125deg,var(--button-top),var(--button-bottom));
+  border-color:var(--cyan-line)
 }
 
 .home-shell .map-legend {
-  color:#b6c7c7;
+  color:var(--text-soft);
   gap:18px
 }
 
@@ -404,12 +404,12 @@
   display:inline-flex;
   align-items:center;
   gap:8px;
-  border:1px solid #99dfcc30;
+  border:1px solid rgb(var(--accent-rgb) / .188);
   border-radius:8px;
   padding:8px 11px;
   max-width:none;
   color:var(--accent);
-  background:#99dfcc06;
+  background:rgb(var(--accent-rgb) / .024);
   font-size:.8125rem;
   white-space:nowrap
 }
@@ -443,7 +443,7 @@
     padding:12px;
     border:1px solid var(--detail-border);
     border-radius:9px;
-    background:#12242b80
+    background:var(--well)
   }
 
   .home-shell .spot-metrics .metric-label {

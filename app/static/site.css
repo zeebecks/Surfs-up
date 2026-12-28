@@ -1,21 +1,16 @@
 /* Shared visual language, extended from the spot-page makeover. */
-.site-polish {
-  --detail-border:#31464e;
-  --detail-panel:#172a32
-}
-
 .site-polish .leaflet-popup-content .map-popup h3,.site-polish .leaflet-popup-content .map-popup strong {
-  color:#eef6f3
+  color:var(--text)
 }
 
 .site-polish .leaflet-popup-content .map-popup p {
-  color:#b6c7c7;
+  color:var(--text-soft);
   line-height:1.5
 }
 
 .site-polish .leaflet-popup-content .map-popup a {
   background:var(--accent);
-  color:#102a27
+  color:var(--on-accent)
 }
 
 .site-polish .reading-history summary {
@@ -25,10 +20,10 @@
   max-width:100%;
   min-height:44px;
   padding:10px 14px;
-  border:1px solid #99dfcc66;
+  border:1px solid rgb(var(--accent-rgb) / .4);
   border-radius:9px;
-  background:#99dfcc14;
-  color:#bceee1;
+  background:rgb(var(--accent-rgb) / .078);
+  color:var(--accent-bright);
   font-size:.875rem;
   font-weight:600;
   line-height:1.5;
@@ -53,7 +48,7 @@
 .site-polish .reading-history summary:hover,
 .site-polish .reading-history[open] summary {
   border-color:var(--accent);
-  background:#99dfcc24
+  background:rgb(var(--accent-rgb) / .141)
 }
 
 .site-polish .reading-history[open] summary::before {
@@ -79,7 +74,7 @@
 .site-polish .conditions-time .spot-icon {
   width:15px;
   height:15px;
-  color:#8fa9ae
+  color:var(--icon-muted)
 }
 
 .site-polish .wind-arrow svg {
@@ -97,7 +92,7 @@
 
 .site-polish .compass-spine {
   fill:none;
-  stroke:#102129;
+  stroke:var(--bg);
   stroke-width:1;
   opacity:.45
 }
@@ -112,7 +107,7 @@
   margin-bottom:12px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:#14242b
+  background:var(--inset)
 }
 
 .site-polish .wind-scale-label {
@@ -120,7 +115,7 @@
   align-items:center;
   gap:7px;
   font-size:.8125rem;
-  color:#bbcccf
+  color:var(--text-soft)
 }
 
 .site-polish .wind-scale-label small {
@@ -139,7 +134,7 @@
   align-items:center;
   gap:6px;
   font-size:.8125rem;
-  color:#bbcccf;
+  color:var(--text-soft);
   font-variant-numeric:tabular-nums
 }
 
@@ -190,10 +185,10 @@
   width:35px;
   height:35px;
   flex-shrink:0;
-  border:1px solid #99dfcc26;
+  border:1px solid rgb(var(--accent-rgb) / .149);
   border-radius:9px;
   color:var(--accent);
-  background:#99dfcc09
+  background:rgb(var(--accent-rgb) / .035)
 }
 
 .site-polish .section-emblem .spot-icon {
@@ -203,9 +198,9 @@
 
 .site-polish .station-detail {
   border-color:var(--detail-border);
-  border-top:2px solid #648b89;
+  border-top:2px solid var(--accent-line);
   padding:24px;
-  background:radial-gradient(ellipse at 0 0,#89cdd809,transparent 65%),var(--detail-panel)
+  background:radial-gradient(ellipse at 0 0,rgb(var(--cyan-rgb) / .035),transparent 65%),var(--detail-panel)
 }
 
 .site-polish .station-detail .card-eyebrow {
@@ -224,7 +219,7 @@
 .site-polish .station-detail .card-eyebrow .spot-icon {
   width:17px;
   height:17px;
-  color:#95b8b5
+  color:var(--icon)
 }
 
 .site-polish .station-detail .status {
@@ -234,7 +229,7 @@
   font-size:.8125rem;
   letter-spacing:.3px;
   text-transform:none;
-  background:#99dfcc06
+  background:rgb(var(--accent-rgb) / .024)
 }
 
 .site-polish .station-detail h3 {
@@ -259,9 +254,9 @@
 }
 
 .site-polish .station-waves>div {
-  border:1px solid #31464e;
+  border:1px solid var(--detail-border);
   border-radius:9px;
-  background:#12242b80;
+  background:var(--well);
   padding:12px 11px
 }
 
@@ -276,7 +271,7 @@
 .site-polish .station-waves .spot-icon {
   width:15px;
   height:15px;
-  color:#8db6b4
+  color:var(--icon)
 }
 
 .site-polish .station-waves .measurement-value {
@@ -300,7 +295,7 @@
 .site-polish .station-detail .station-direction .wind-arrow {
   width:44px;
   height:44px;
-  border:1px solid #ffffff12;
+  border:1px solid rgb(var(--overlay-rgb) / .071);
   border-radius:50%;
   background:var(--wind-tint);
   color:var(--wind-color)
@@ -402,7 +397,7 @@
 .site-polish .segmented {
   padding:5px;
   border-radius:12px;
-  background:#14252c
+  background:var(--inset)
 }
 
 .site-polish .segmented a {
@@ -418,16 +413,16 @@
 }
 
 .site-polish .primary-button:hover {
-  background:#b2e8d9
+  background:var(--accent-bright)
 }
 
 .site-polish .secondary-button {
-  border-color:#739b93;
-  background:#99dfcc07
+  border-color:var(--accent-line);
+  background:rgb(var(--accent-rgb) / .027)
 }
 
 .site-polish .secondary-button:hover {
-  background:#99dfcc15;
+  background:rgb(var(--accent-rgb) / .082);
   border-color:var(--accent)
 }
 
@@ -440,16 +435,16 @@
   align-items:center;
   gap:7px;
   padding:7px 11px;
-  border:1px solid #99dfcc30;
+  border:1px solid rgb(var(--accent-rgb) / .188);
   border-radius:7px;
-  background:#99dfcc06;
+  background:rgb(var(--accent-rgb) / .024);
   font-size:.8125rem;
   transition:background .18s,border-color .18s
 }
 
 .site-polish .resource-links a:hover {
-  background:#99dfcc13;
-  border-color:#99dfcc66
+  background:rgb(var(--accent-rgb) / .075);
+  border-color:rgb(var(--accent-rgb) / .4)
 }
 
 .site-polish .page-heading h1 {
@@ -465,7 +460,8 @@
 
 .site-polish .site-header nav {
   gap:8px;
-  align-items:center
+  align-items:center;
+  margin-left:auto
 }
 
 .site-polish .site-header nav a {
@@ -480,13 +476,13 @@
 
 .site-polish .site-header nav a:hover {
   color:var(--accent);
-  background:#99dfcc08
+  background:rgb(var(--accent-rgb) / .031)
 }
 
 .site-polish .site-header nav a.active {
   color:var(--accent);
-  background:#99dfcc0d;
-  border-color:#99dfcc26
+  background:rgb(var(--accent-rgb) / .051);
+  border-color:rgb(var(--accent-rgb) / .149)
 }
 
 .site-polish .site-header nav a.active:after {
@@ -510,6 +506,16 @@
 }
 
 @media(max-width:680px) {
+  .header-inner {
+    position:relative
+  }
+
+  .theme-toggle {
+    position:absolute;
+    top:20px;
+    right:19px
+  }
+
   .site-polish .site-header nav {
     gap:3px;
     height:auto;

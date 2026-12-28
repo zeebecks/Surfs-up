@@ -1,0 +1,224 @@
+/* Every color on the site, once per theme. Other stylesheets only use these names.
+   The theme is chosen in base.html before the first paint and switched in app.js. */
+:root {
+  color-scheme:dark;
+
+  /* Channels, for tints such as rgb(var(--accent-rgb) / .1) */
+  --accent-rgb:153 223 204;
+  --cyan-rgb:137 205 216;
+  --amber-rgb:236 195 140;
+  --overlay-rgb:255 255 255;
+
+  /* Text */
+  --text:#eef1e9;
+  --text-bright:#dce6e1;
+  --text-body:#c6d4d3;
+  --text-soft:#bbcccf;
+  --muted:#a2b2b8;
+  --muted-soft:#a7bec0;
+  --disabled:#5f7577;
+
+  /* Accents */
+  --accent:#99dfcc;
+  --accent-bright:#b1eadb;
+  --on-accent:#142d2d;
+  --accent-line:#69978e;
+  --accent-rule:#669e92;
+  --cyan:#89cdd8;
+  --cyan-text:#bcebf2;
+  --cyan-line:#699aa5;
+  --amber:#ecc38c;
+  --poor:#d0b4a4;
+  --error:#f2ac9a;
+  --demo:#c8aff6;
+  --demo-banner:#45395d;
+  --demo-banner-text:#e6d7ff;
+  --icon:#8db6b4;
+  --icon-muted:#8fa9ae;
+  --illustration:#8ccfc3;
+
+  /* Surfaces */
+  --bg:#101c23;
+  --panel:#16262e;
+  --panel-deep:#122129;
+  --detail-panel:#172a32;
+  --inset:#14252c;
+  --well:#12242b80;
+  --raised:#1a2f36;
+  --field:#101f27;
+  --control:#21373e;
+  --button-top:#253e49;
+  --button-bottom:#1b303a;
+  --button-hover:#2b4854;
+  --row-night:#101d25;
+  --row-hover:#1d353c;
+  --row-selected:#264b48;
+
+  /* Lines */
+  --border:#2b3d45;
+  --detail-border:#31464e;
+  --field-border:#3e545b;
+  --edge:#41606b;
+  --edge-strong:#55747d;
+  --track:#3a555b;
+  --thumb-ring:#17302f;
+  --shadow-popup:#000a;
+
+  /* Map. The filter recolors the standard OpenStreetMap tiles. */
+  --map-water:#0c171c;
+  --map-halo:#0c171c;
+  --map-lake:#0b2c33;
+  --map-marker:#0c171c99;
+  --map-credit:#0f191fd9;
+  --map-tiles:grayscale(1) invert(1) sepia(1) hue-rotate(128deg) saturate(1.5) brightness(.62) contrast(.92);
+  --map-layers-icon:invert(1) hue-rotate(120deg) brightness(1.1);
+
+  /* Wind speed scale: text or bar color, then its background tint */
+  --wind-lavender:#b6a4e9;
+  --wind-lavender-tint:#29273a;
+  --wind-light-blue:#a1d5ef;
+  --wind-light-blue-tint:#20313c;
+  --wind-blue:#79b9eb;
+  --wind-blue-tint:#1d3041;
+  --wind-teal:#75d0cd;
+  --wind-teal-tint:#1d373a;
+  --wind-green:#9acf9f;
+  --wind-green-tint:#28382f;
+  --wind-yellow:#e6ce88;
+  --wind-yellow-tint:#3a3526;
+  --wind-orange:#e7af79;
+  --wind-orange-tint:#3c3028;
+  --wind-coral:#e69d92;
+  --wind-coral-tint:#3d2a2b;
+  --wind-unknown:#9aaeb3;
+  --wind-unknown-tint:#1b2b31
+}
+
+:root[data-theme="light"] {
+  color-scheme:light;
+
+  --accent-rgb:20 122 100;
+  --cyan-rgb:31 111 130;
+  --amber-rgb:190 125 35;
+  --overlay-rgb:20 60 52;
+
+  --text:#15302b;
+  --text-bright:#1d3a35;
+  --text-body:#304b46;
+  --text-soft:#3d5752;
+  --muted:#50676a;
+  --muted-soft:#4c6663;
+  --disabled:#9db0ac;
+
+  --accent:#0f6f5b;
+  --accent-bright:#0b5848;
+  --on-accent:#ffffff;
+  --accent-line:#7fb5a7;
+  --accent-rule:#4fa18e;
+  --cyan:#1f6f82;
+  --cyan-text:#175a6b;
+  --cyan-line:#7fb0bb;
+  --amber:#8c5a10;
+  --poor:#8a5038;
+  --error:#ad3820;
+  --demo:#6b46b5;
+  --demo-banner:#e7defa;
+  --demo-banner-text:#4a3385;
+  --icon:#3f8576;
+  --icon-muted:#5b7b78;
+  --illustration:#2f8a77;
+
+  --bg:#f1f8f4;
+  --panel:#ffffff;
+  --panel-deep:#e6f1ec;
+  --detail-panel:#ffffff;
+  --inset:#e9f3ee;
+  --well:#edf6f1b3;
+  --raised:#f0f9f5;
+  --field:#ffffff;
+  --control:#dcece5;
+  --button-top:#f1f8f5;
+  --button-bottom:#e0eee8;
+  --button-hover:#d3e7df;
+  --row-night:#edf3f3;
+  --row-hover:#e9f5f0;
+  --row-selected:#d9f1e8;
+
+  --border:#d2e2db;
+  --detail-border:#c8dbd3;
+  --field-border:#a3bdb4;
+  --edge:#a8c4ba;
+  --edge-strong:#8fb0a5;
+  --track:#c0d6cd;
+  --thumb-ring:#ffffff;
+  --shadow-popup:#15302b38;
+
+  --map-water:#dfece8;
+  --map-halo:#ffffff;
+  --map-lake:#a9dccf;
+  --map-marker:#ffffffd9;
+  --map-credit:#ffffffd9;
+  --map-tiles:grayscale(1) sepia(1) hue-rotate(95deg) saturate(.3) brightness(1.01) contrast(1.05);
+  --map-layers-icon:sepia(1) hue-rotate(110deg) saturate(1.5) brightness(.7);
+
+  --wind-lavender:#6b50bd;
+  --wind-lavender-tint:#ece8fa;
+  --wind-light-blue:#0370a8;
+  --wind-light-blue-tint:#ddf1fc;
+  --wind-blue:#2a4fc0;
+  --wind-blue-tint:#e1e8fc;
+  --wind-teal:#08736a;
+  --wind-teal-tint:#daf1ee;
+  --wind-green:#2f7437;
+  --wind-green-tint:#e2f2e2;
+  --wind-yellow:#7d6000;
+  --wind-yellow-tint:#f8f0cd;
+  --wind-orange:#a44c0b;
+  --wind-orange-tint:#fce9d9;
+  --wind-coral:#b5302b;
+  --wind-coral-tint:#fbe4e1;
+  --wind-unknown:#5a6b6d;
+  --wind-unknown-tint:#e9efee
+}
+
+.theme-toggle {
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  flex-shrink:0;
+  padding:0;
+  border:1px solid rgb(var(--accent-rgb) / .19);
+  border-radius:50%;
+  background:rgb(var(--accent-rgb) / .05);
+  color:var(--accent);
+  transition:background .18s,border-color .18s
+}
+
+.theme-toggle:hover {
+  border-color:var(--accent);
+  background:rgb(var(--accent-rgb) / .14)
+}
+
+.theme-toggle:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:3px
+}
+
+.theme-toggle svg {
+  width:21px;
+  height:21px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round
+}
+
+/* Show where the button leads: a sun in the dark, a moon in the light. Without
+   scripts there is no saved theme to switch, so there is no button. */
+html:not([data-theme]) .theme-toggle,
+[data-theme="dark"] .theme-moon,
+[data-theme="light"] .theme-sun {
+  display:none
+}

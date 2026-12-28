@@ -18,7 +18,7 @@
 }
 
 .secondary-page .page-heading>p:last-child {
-  color:#a7bec0;
+  color:var(--muted-soft);
   font-size:.9375rem;
   max-width:660px
 }
@@ -47,8 +47,8 @@
 
 .buoys-page .buoy-intro {
   grid-template-columns:1fr 1.15fr;
-  border-color:#31464e;
-  background:linear-gradient(140deg,#1b3239,#15262e);
+  border-color:var(--detail-border);
+  background:linear-gradient(140deg,var(--raised),var(--panel));
   box-shadow:0 10px 26px #0000000d;
   margin-bottom:20px
 }
@@ -79,7 +79,7 @@
 
 .buoys-page .buoy-intro p {
   font-size:.875rem;
-  color:#aec1c1;
+  color:var(--muted-soft);
   line-height:1.85
 }
 
@@ -96,11 +96,11 @@
 
 .buoys-page .sensor-link span {
   font-size:.8125rem;
-  color:#aac8c3
+  color:var(--muted-soft)
 }
 
 .buoys-page .buoy-map {
-  border-left:1px solid #31464e;
+  border-left:1px solid var(--detail-border);
   min-height:305px
 }
 
@@ -109,12 +109,12 @@
 }
 
 .buoys-page>.section-note {
-  border:1px solid #31464e;
+  border:1px solid var(--detail-border);
   border-radius:10px;
-  background:#14272e;
+  background:var(--panel);
   padding:17px 20px;
   margin-top:24px;
-  color:#a7bec0;
+  color:var(--muted-soft);
   font-size:.875rem;
   line-height:1.8
 }
@@ -125,8 +125,8 @@
 }
 
 .crew-page .empty-panel {
-  border:1px solid #31464e;
-  background:radial-gradient(ellipse at 50% 0,#2a494733,transparent 70%),#14272f;
+  border:1px solid var(--detail-border);
+  background:radial-gradient(ellipse at 50% 0,rgb(var(--accent-rgb) / .06),transparent 70%),var(--panel);
   padding:50px 24px
 }
 
@@ -168,9 +168,9 @@
 }
 
 .crew-page .checkin-panel {
-  border-color:#31464e;
-  border-top:2px solid #669e92;
-  background:linear-gradient(145deg,#192e35,#15262e);
+  border-color:var(--detail-border);
+  border-top:2px solid var(--accent-rule);
+  background:linear-gradient(145deg,var(--raised),var(--panel));
   padding:27px;
   scroll-margin-top:24px
 }
@@ -186,15 +186,15 @@
 
 .crew-page .stack-form label {
   font-size:.875rem;
-  color:#c4d5d0
+  color:var(--text-body)
 }
 
 .crew-page .stack-form input,
 .crew-page .stack-form select {
-  border-color:#3a5259;
+  border-color:var(--field-border);
   border-radius:9px;
   font-size:.9375rem;
-  background:#11242c
+  background:var(--field)
 }
 
 .crew-page .form-row>div,
@@ -204,7 +204,7 @@
 
 .crew-page .stack-form .section-note {
   font-size:.8125rem;
-  color:#a7bec0;
+  color:var(--muted-soft);
   line-height:1.8
 }
 
@@ -218,15 +218,15 @@
 }
 
 .crew-page .crew-card {
-  border-color:#31464e;
-  background:linear-gradient(145deg,#192e35,#15262e);
+  border-color:var(--detail-border);
+  background:linear-gradient(145deg,var(--raised),var(--panel));
   padding:22px
 }
 
 .crew-page .crew-avatar {
-  border:1px solid #99dfcc30;
+  border:1px solid rgb(var(--accent-rgb) / .188);
   border-radius:12px;
-  background:#99dfcc0b
+  background:rgb(var(--accent-rgb) / .043)
 }
 
 .crew-page .crew-info>a {
@@ -245,13 +245,13 @@
 .crew-page .crew-time .spot-icon {
   width:15px;
   height:15px;
-  color:#8dafaa
+  color:var(--icon)
 }
 
 .crew-page .user-note {
-  border-left:2px solid #669e92;
+  border-left:2px solid var(--accent-rule);
   padding:5px 0 5px 12px;
-  color:#bfd0cd;
+  color:var(--text-soft);
   line-height:1.7;
   overflow-wrap:anywhere
 }
@@ -325,7 +325,7 @@
     min-height:240px;
     height:240px;
     border-left:0;
-    border-top:1px solid #31464e
+    border-top:1px solid var(--detail-border)
   }
 
   .buoys-page>.section-note {
@@ -412,7 +412,7 @@
 
 .about-story p {
   max-width:34em;
-  color:#c6d4d3;
+  color:var(--text-body);
   font-size:1.0625rem;
   line-height:1.75
 }

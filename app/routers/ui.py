@@ -342,6 +342,10 @@ def render(request, template, **context):
     return response
 
 
+# The home page has one slider for every spot, so its wind colors follow this one.
+HOME_WIND_SPOT = "north-pier-two-rivers"
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request):
     h = hours(request)
@@ -357,9 +361,12 @@ def home(request: Request):
         items = [present(s, hour_at, checkins.get(s.id, 0)) for s in spots]
         if hour == h:
             selected_items = items
+        wind_item = next((item for item in items if item["spot"].id == HOME_WIND_SPOT), None)
+        wind_kts = whole(wind_item["forecast"]["wind_kts"]) if wind_item else None
         forecast_timeline.append(
             {
                 **forecast_labels(hour_at, hour),
+                "wind_color": wind_style(wind_kts)["color"],
                 "items": [
                     {
                         "id": item["spot"].id,
@@ -386,6 +393,8 @@ def home(request: Request):
         forecast_timeline=forecast_timeline,
         daylight_events=daylight_events(spots[0], start) if spots else [],
         daylight_reference=spots[0].name if spots else "",
+        wind_gradient=wind_track([hour["wind_color"] for hour in forecast_timeline]),
+        wind_reference=next((s.name for s in spots if s.id == HOME_WIND_SPOT), ""),
         stations=stations,
         h=h,
         at=stamp(at),

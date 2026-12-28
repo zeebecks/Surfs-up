@@ -108,7 +108,7 @@
 </article>
 {% endmacro %}
 
-{% macro time_controls(h, at, path='/', daylight_events=(), daylight_reference='', wind_gradient='', wind_color='') %}
+{% macro time_controls(h, at, path='/', daylight_events=(), daylight_reference='', wind_gradient='', wind_color='', wind_reference='') %}
 <div class="time-controls forecast-time-control{% if wind_gradient %} has-wind-track{% endif %}" style="--forecast-position:{{ h / 48 * 100 }}%{% if wind_gradient %};--slider-wind:{{ wind_color }};--wind-track:{{ wind_gradient }}{% endif %}">
 <a class="forecast-now{% if h == 0 %} active{% endif %}" data-forecast-now href="{{ path }}?h=0" {% if h == 0 %}aria-current="true"{% endif %}>Now</a>
 <form class="forecast-time-form" action="{{ path }}" method="get">
@@ -128,7 +128,7 @@
   </ul>
   {% endif %}
   <input class="forecast-range" data-forecast-range id="forecast-hour" name="h" type="range" min="0" max="48" step="1" value="{{ h }}" aria-describedby="forecast-hour-help" aria-valuetext="{{ 'Now' if h == 0 else '+' ~ h ~ ' hours' }}: {{ at | localtime('%a, %b %-d · %-I:%M %p %Z') }}">
-  <span class="sr-only" id="forecast-hour-help">Choose an hourly forecast from now through 48 hours ahead.{% if wind_gradient %} The bar is colored by forecast wind speed.{% endif %}</span>
+  <span class="sr-only" id="forecast-hour-help">Choose an hourly forecast from now through 48 hours ahead.{% if wind_gradient %} The bar is colored by forecast wind speed{{ ' at ' ~ wind_reference if wind_reference else '' }}.{% endif %}</span>
   <div class="forecast-ticks" aria-hidden="true"><span>Now</span><span>+12h</span><span>+24h</span><span>+36h</span><span>+48h</span></div>
   <button class="forecast-apply" type="submit">View forecast</button>
 </form>

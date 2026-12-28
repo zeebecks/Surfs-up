@@ -51,6 +51,7 @@
   }
 
   // A glowing shoreline for the wide view. It is simplified, so it fades before zooming in shows the difference.
+  // Its colors are in styles.css so they follow the theme.
   const shore = map.createPane('shore');
   shore.style.zIndex = 250; shore.style.pointerEvents = 'none';
   const fadeShore = zoom => { shore.style.opacity = Math.max(0, Math.min(1, (10.25 - zoom) / 1.5)); };
@@ -58,7 +59,7 @@
   map.on('zoomend', () => fadeShore(map.getZoom()));
   if (element.dataset.outline) fetch(element.dataset.outline).then(response => response.ok ? response.json() : null).then(lake => {
     if (!lake) return;
-    const line = (weight, opacity, fillOpacity = 0) => L.geoJSON(lake, {pane: 'shore', interactive: false, style: {color: '#99dfcc', weight, opacity, fill: fillOpacity > 0, fillColor: '#0b2c33', fillOpacity}}).addTo(map);
+    const line = (weight, opacity, fillOpacity = 0) => L.geoJSON(lake, {pane: 'shore', interactive: false, style: {weight, opacity, fill: fillOpacity > 0, fillOpacity}}).addTo(map);
     line(16, .05); line(9, .09); line(4, .2); line(1.2, .75, .5);
   }).catch(() => { /* The map works without the glow. */ });
 

@@ -7,9 +7,9 @@
   width:min(100%,760px);
   padding:14px 18px;
   margin-bottom:24px;
-  border:1px solid #344d53;
+  border:1px solid var(--detail-border);
   border-radius:14px;
-  background:linear-gradient(110deg,#99dfcc09,transparent 70%),#14252c
+  background:linear-gradient(110deg,rgb(var(--accent-rgb) / .035),transparent 70%),var(--inset)
 }
 
 .forecast-time-control .forecast-now {
@@ -19,9 +19,9 @@
   min-width:72px;
   min-height:48px;
   padding:9px 16px;
-  border:1px solid #69978e;
+  border:1px solid var(--accent-line);
   border-radius:9px;
-  background:#99dfcc0b;
+  background:rgb(var(--accent-rgb) / .043);
   color:var(--accent);
   font-weight:650;
   transition:background .15s,border-color .15s
@@ -29,13 +29,13 @@
 
 .forecast-time-control .forecast-now:hover {
   border-color:var(--accent);
-  background:#99dfcc1c
+  background:rgb(var(--accent-rgb) / .11)
 }
 
 .forecast-time-control .forecast-now.active {
   border-color:var(--accent);
   background:var(--accent);
-  color:#142d30
+  color:var(--on-accent)
 }
 
 .forecast-time-form {
@@ -60,7 +60,7 @@
   flex-shrink:0;
   padding:2px 8px;
   border-radius:6px;
-  background:#99dfcc12;
+  background:rgb(var(--accent-rgb) / .071);
   color:var(--accent);
   font-size:.8125rem;
   font-weight:650;
@@ -85,7 +85,7 @@
   width:20px;
   height:22px;
   transform:translateX(-50%);
-  color:#ebc07c;
+  color:var(--amber);
   cursor:help
 }
 
@@ -119,13 +119,13 @@
 .forecast-range::-webkit-slider-runnable-track {
   height:5px;
   border-radius:8px;
-  background:linear-gradient(to right,var(--accent) 0,var(--accent) var(--forecast-position),#3a555b var(--forecast-position),#3a555b 100%)
+  background:linear-gradient(to right,var(--accent) 0,var(--accent) var(--forecast-position),var(--track) var(--forecast-position),var(--track) 100%)
 }
 
 .forecast-range::-moz-range-track {
   height:5px;
   border-radius:8px;
-  background:#3a555b
+  background:var(--track)
 }
 
 .forecast-range::-moz-range-progress {
@@ -140,19 +140,19 @@
   width:24px;
   height:24px;
   margin-top:-9.5px;
-  border:3px solid #17302f;
+  border:3px solid var(--thumb-ring);
   border-radius:50%;
-  background:#b1eadb;
-  box-shadow:0 0 0 1px #99dfcc9c,0 2px 8px #0004
+  background:var(--accent-bright);
+  box-shadow:0 0 0 1px rgb(var(--accent-rgb) / .612),0 2px 8px #0004
 }
 
 .forecast-range::-moz-range-thumb {
   width:18px;
   height:18px;
-  border:3px solid #17302f;
+  border:3px solid var(--thumb-ring);
   border-radius:50%;
-  background:#b1eadb;
-  box-shadow:0 0 0 1px #99dfcc9c,0 2px 8px #0004
+  background:var(--accent-bright);
+  box-shadow:0 0 0 1px rgb(var(--accent-rgb) / .612),0 2px 8px #0004
 }
 
 /* On a spot page the track is a 48-hour preview using the wind scale's colors. */
@@ -173,12 +173,12 @@
 .has-wind-track .forecast-range::-webkit-slider-thumb {
   margin-top:-7.5px;
   background:var(--slider-wind);
-  box-shadow:0 0 0 2px #eef1e9,0 2px 8px #0006
+  box-shadow:0 0 0 2px var(--text),0 2px 8px #0006
 }
 
 .has-wind-track .forecast-range::-moz-range-thumb {
   background:var(--slider-wind);
-  box-shadow:0 0 0 2px #eef1e9,0 2px 8px #0006
+  box-shadow:0 0 0 2px var(--text),0 2px 8px #0006
 }
 
 .forecast-range:focus-visible {
@@ -199,9 +199,9 @@
   min-height:42px;
   margin-top:12px;
   padding:6px 12px;
-  border:1px solid #69978e;
+  border:1px solid var(--accent-line);
   border-radius:7px;
-  background:#99dfcc18;
+  background:rgb(var(--accent-rgb) / .094);
   color:var(--accent)
 }
 

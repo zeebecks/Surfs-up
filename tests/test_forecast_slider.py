@@ -125,12 +125,32 @@ class ForecastSliderTests(Base):
         self.assertEqual(timeline[0]["wind_color"], wind_style(15)["color"])
         self.assertIn("--slider-wind:" + wind_style(63)["color"], page)
         self.assertIn("has-wind-track", page)
-        self.assertNotIn("has-wind-track", self.page("/"))
         self.assertIn(stamp(self.start + timedelta(hours=48)), page)
         # 11 PM + 48 h falls in the 9 PM block, whose row begins at +46 h.
         self.assertEqual(page.count('aria-current="true">9 PM</a>'), 1)
         self.assertRegex(page, r'<tr class="[^"]*is-selected" data-outlook-hour="46">')
         self.assertEqual(page.count("is-selected"), 1)
+
+    def test_home_slider_uses_the_two_rivers_wind_colors(self):
+        self.seed_forecasts()
+        # Give Two Rivers its own wind, so matching any other spot would fail.
+        for row in weather.records["wind:north-pier-two-rivers"]["rows"]:
+            row["wind_kts"] = max(0, row["wind_kts"] - 12)
+        home, two_rivers, other = (
+            self.page(path + "?h=20")
+            for path in ("/", "/spots/north-pier-two-rivers", "/spots/sheboygan-elbow")
+        )
+
+        def slider(page):
+            return re.search(r"--slider-wind:[^\"]*", page).group()
+
+        def colors(page):
+            return [hour["wind_color"] for hour in self.timeline(page)]
+
+        self.assertIn("has-wind-track", home)
+        self.assertEqual(slider(home), slider(two_rivers))
+        self.assertEqual(colors(home), colors(two_rivers))
+        self.assertNotEqual(slider(home), slider(other))
 
     def test_home_snapshots_update_all_cards_and_the_map_from_the_same_hour(self):
         self.seed_forecasts()

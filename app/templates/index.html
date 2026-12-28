@@ -64,7 +64,7 @@
       <div class="wind-key-bands">{% for band in wind_legend %}<span><i aria-hidden="true" style="--wind-color:{{ band.color }}"></i>{{ band.label | replace(' kt', '') }}</span>{% endfor %}</div>
       <p>Colors show wind speed. Ratings describe the surf setup.</p>
     </details>{% endif %}
-    {{ time_controls(h, at, daylight_events=daylight_events, daylight_reference=daylight_reference) }}
+    {{ time_controls(h, at, daylight_events=daylight_events, daylight_reference=daylight_reference, wind_gradient=wind_gradient, wind_color=forecast_timeline[h].wind_color, wind_reference=wind_reference) }}
     <div class="spot-list">
       {% for item in items %}{% set default_order = loop.index %}
       {% include 'home_spot_card.html' %}

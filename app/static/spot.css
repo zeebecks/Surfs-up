@@ -1,9 +1,4 @@
 /* Trial detail-page styling. Wind colors describe speed, never surf quality. */
-.spot-detail-shell {
-  --detail-border:#31464e;
-  --detail-panel:#172a32
-}
-
 .spot-detail-shell .spot-icon {
   width:18px;
   height:18px;
@@ -26,7 +21,7 @@
 }
 
 .spot-detail-shell .back-link:hover {
-  border-color:#6b9b92
+  border-color:var(--accent-line)
 }
 
 .spot-detail-shell .detail-heading {
@@ -35,7 +30,7 @@
 }
 
 .spot-detail-shell .heading-divider {
-  color:#58736e;
+  color:var(--edge-strong);
   margin:0 7px
 }
 
@@ -56,7 +51,7 @@
 .spot-detail-shell .segmented {
   padding:5px;
   border-radius:12px;
-  background:#14252c
+  background:var(--inset)
 }
 
 .spot-detail-shell .segmented a {
@@ -72,7 +67,7 @@
   position:relative;
   overflow:hidden;
   border-color:var(--detail-border);
-  background:radial-gradient(ellipse at 0 0,#99dfcc0c,transparent 65%),var(--detail-panel);
+  background:radial-gradient(ellipse at 0 0,rgb(var(--accent-rgb) / .047),transparent 65%),var(--detail-panel);
   box-shadow:0 12px 32px #00000012
 }
 
@@ -136,11 +131,11 @@
 .spot-detail-shell .conditions-time .spot-icon {
   width:15px;
   height:15px;
-  color:#8fa9ae
+  color:var(--icon-muted)
 }
 
 .spot-detail-shell .conditions-time time {
-  color:#bbcdd0
+  color:var(--text-soft)
 }
 
 .spot-detail-shell .conditions-overview {
@@ -164,8 +159,8 @@
   width:72px;
   height:72px;
   color:var(--wind-color,var(--accent));
-  background:var(--wind-tint,#1e3d39);
-  border:1px solid #ffffff14;
+  background:var(--wind-tint,var(--wind-unknown-tint));
+  border:1px solid rgb(var(--overlay-rgb) / .078);
   border-radius:50%;
   position:relative;
   align-self:center
@@ -186,7 +181,7 @@
 
 .spot-detail-shell .compass-spine {
   fill:none;
-  stroke:#102129;
+  stroke:var(--bg);
   stroke-width:1;
   opacity:.45
 }
@@ -195,7 +190,7 @@
   content:'';
   position:absolute;
   inset:6px;
-  border:1px dashed #ffffff21;
+  border:1px dashed rgb(var(--overlay-rgb) / .129);
   border-radius:50%
 }
 
@@ -253,12 +248,12 @@
 .spot-detail-shell .weather-icon-snow>path:first-child,
 .spot-detail-shell .weather-icon-fog>path:first-child,
 .spot-detail-shell .weather-icon-storm>path:first-child {
-  fill:#89cdd812
+  fill:rgb(var(--cyan-rgb) / .071)
 }
 
 .spot-detail-shell .weather-icon-sun circle,
 .spot-detail-shell .weather-icon-partly-cloudy circle {
-  fill:#ecc38c16
+  fill:rgb(var(--amber-rgb) / .086)
 }
 
 .spot-detail-shell .detail-metrics {
@@ -278,7 +273,7 @@
 .spot-detail-shell .detail-metrics .spot-icon {
   width:16px;
   height:16px;
-  color:#8db6b4
+  color:var(--icon)
 }
 
 .spot-detail-shell .detail-metrics strong {
@@ -293,8 +288,8 @@
 }
 
 .spot-detail-shell .daylight-times>div {
-  border:1px solid #31464e;
-  background:#12242b99;
+  border:1px solid var(--detail-border);
+  background:var(--well);
   border-radius:10px;
   padding:12px 14px;
   gap:12px
@@ -326,22 +321,22 @@
 }
 
 .spot-detail-shell .conditions-windfinder {
-  border:1px solid #99dfcc33;
+  border:1px solid rgb(var(--accent-rgb) / .2);
   border-radius:7px;
   padding:6px 11px;
   margin-top:12px;
   font-size:.8125rem;
-  background:#99dfcc08
+  background:rgb(var(--accent-rgb) / .031)
 }
 
 .spot-detail-shell .conditions-windfinder:hover {
-  background:#99dfcc13;
+  background:rgb(var(--accent-rgb) / .075);
   text-decoration:none
 }
 
 .spot-detail-shell .camera-panel {
   border-color:var(--detail-border);
-  background:#14272f
+  background:var(--panel)
 }
 
 .spot-detail-shell .camera-placeholder {
@@ -350,7 +345,7 @@
   padding:35px 24px;
   min-height:365px;
   flex:1;
-  background:radial-gradient(ellipse at 50% 30%,#244149 0,transparent 70%),linear-gradient(155deg,#172e38,#14252e)
+  background:radial-gradient(ellipse at 50% 30%,var(--button-top) 0,transparent 70%),linear-gradient(155deg,var(--button-bottom),var(--inset))
 }
 
 .spot-detail-shell .camera-scene {
@@ -360,7 +355,7 @@
   left:5%;
   bottom:22px;
   fill:none;
-  stroke:#8ccfc3;
+  stroke:var(--illustration);
   stroke-width:1;
   opacity:.09;
   pointer-events:none
@@ -375,16 +370,16 @@
 .spot-detail-shell .camera-play span {
   width:76px;
   height:76px;
-  border-color:#99dfcc66;
-  background:#99dfcc0a;
+  border-color:rgb(var(--accent-rgb) / .4);
+  background:rgb(var(--accent-rgb) / .039);
   padding:0;
-  box-shadow:0 0 0 10px #99dfcc04;
+  box-shadow:0 0 0 10px rgb(var(--accent-rgb) / .016);
   transition:background .2s,box-shadow .2s
 }
 
 .spot-detail-shell .camera-play:hover span {
-  background:#99dfcc20;
-  box-shadow:0 0 0 10px #99dfcc0b
+  background:rgb(var(--accent-rgb) / .125);
+  box-shadow:0 0 0 10px rgb(var(--accent-rgb) / .043)
 }
 
 .spot-detail-shell .camera-play .spot-icon {
@@ -418,7 +413,7 @@
   margin-bottom:12px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:#14242b
+  background:var(--inset)
 }
 
 .spot-detail-shell .wind-scale-label {
@@ -426,7 +421,7 @@
   align-items:center;
   gap:7px;
   font-size:.8125rem;
-  color:#bbcccf
+  color:var(--text-soft)
 }
 
 .spot-detail-shell .wind-scale-label small {
@@ -445,7 +440,7 @@
   align-items:center;
   gap:6px;
   font-size:.8125rem;
-  color:#bbcccf;
+  color:var(--text-soft);
   font-variant-numeric:tabular-nums
 }
 
@@ -467,7 +462,7 @@
 .spot-detail-shell .outlook-notice {
   margin-bottom:14px;
   padding:11px 14px;
-  border:1px solid #ecc38c55;
+  border:1px solid rgb(var(--amber-rgb) / .333);
   border-radius:9px;
   color:var(--amber);
   font-size:.875rem
@@ -484,7 +479,7 @@
   min-width:0;
   border:1px solid var(--detail-border);
   border-radius:14px;
-  background:#15262f;
+  background:var(--panel);
   overflow:hidden
 }
 
@@ -495,7 +490,7 @@
   justify-content:space-between;
   gap:4px 14px;
   padding:15px 16px 13px;
-  background:#1a3038
+  background:var(--raised)
 }
 
 .spot-detail-shell .outlook-day h3 span {
@@ -544,7 +539,7 @@
 .spot-detail-shell .outlook-table td {
   height:48px;
   padding:4px;
-  border-bottom:1px solid #2b4149;
+  border-bottom:1px solid var(--border);
   text-align:center;
   vertical-align:middle;
   white-space:nowrap
@@ -598,7 +593,7 @@
 }
 
 .spot-detail-shell .outlook-table .is-night {
-  background:#101d25
+  background:var(--row-night)
 }
 
 .spot-detail-shell .outlook-table [data-outlook-hour] {
@@ -607,17 +602,17 @@
 
 @media(hover:hover) {
   .spot-detail-shell .outlook-table [data-outlook-hour]:hover {
-    background:#1d353c
+    background:var(--row-hover)
   }
 }
 
 .spot-detail-shell .outlook-table .is-selected {
-  background:#264b48;
+  background:var(--row-selected);
   box-shadow:inset 3px 0 var(--accent)
 }
 
 .spot-detail-shell .outlook-table .is-selected small {
-  color:#c3d3d2
+  color:var(--text-body)
 }
 
 .spot-detail-shell .outlook-table .wind-value {
@@ -677,7 +672,7 @@
 }
 
 .spot-detail-shell .sky-cell>span {
-  color:#d8e3dc;
+  color:var(--text-bright);
   font-size:.875rem;
   vertical-align:middle
 }

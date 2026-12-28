@@ -3,6 +3,28 @@
   'use strict';
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* Device storage is optional. */ } };
+
+  const page = document.documentElement;
+  const themeColor = name => getComputedStyle(page).getPropertyValue(name).trim();
+  function applyTheme(theme) {
+    page.dataset.theme = theme;
+    const label = `Switch to ${theme === 'light' ? 'dark' : 'light'} mode`;
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => { button.setAttribute('aria-label', label); button.title = label; });
+    // Phones tint the browser bar to match the page.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor('--bg'));
+    document.dispatchEvent(new CustomEvent('theme:change'));
+  }
+  const applySavedTheme = () => applyTheme(read('lake-surf:theme', 'dark') === 'light' ? 'light' : 'dark');
+  document.querySelectorAll('[data-theme-toggle]').forEach(button => button.addEventListener('click', () => {
+    const theme = page.dataset.theme === 'light' ? 'dark' : 'light';
+    write('lake-surf:theme', theme);
+    applyTheme(theme);
+  }));
+  applySavedTheme();
+  // Keep other open tabs, and pages restored by the Back button, on the same theme.
+  window.addEventListener('storage', event => { if (event.key === 'lake-surf:theme') applySavedTheme(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) applySavedTheme(); });
+
   let favorites = new Set((Array.isArray(read('lake-surf:favorites', [])) ? read('lake-surf:favorites', []) : []).filter(v => typeof v === 'string'));
   let filter = 'all';
   function updateFavorites() {
@@ -197,6 +219,8 @@
   try { stations = JSON.parse(stationData?.textContent || '[]'); } catch { /* Leave the readings table usable. */ }
   let windPalette = [];
   try { windPalette = JSON.parse(document.getElementById('wind-palette')?.textContent || '[]'); } catch { /* The mint chart remains usable. */ }
+  // A canvas can’t use CSS variables, so look up each band’s current color.
+  const bandColor = band => themeColor(`--wind-${band.band}`);
   function drawTrend(canvas) {
     const station = stations.find(s => s.id === canvas.dataset.station);
     const rows = [...(station?.history || [])].reverse();
@@ -212,19 +236,19 @@
     if (last === first) return;
     const x = row => 6 + (Date.parse(row.time) - first) / (last - first) * (width - 40);
     const y = knots => height - 19 - knots / max * (height - 30);
-    ctx.strokeStyle = '#314950'; ctx.lineWidth = 1;
+    ctx.strokeStyle = themeColor('--detail-border'); ctx.lineWidth = 1;
     for (const f of [0, .5, 1]) { const yy = height - 19 - f * (height - 30); ctx.beginPath(); ctx.moveTo(5, yy); ctx.lineTo(width - 29, yy); ctx.stroke(); }
-    ctx.strokeStyle = '#99dfcc';
+    ctx.strokeStyle = themeColor('--accent');
     if (windPalette.length) {
       const gradient = ctx.createLinearGradient(0, y(0), 0, y(max));
-      let color = windPalette[0].color;
+      let color = bandColor(windPalette[0]);
       gradient.addColorStop(0, color);
       for (const band of windPalette.slice(1)) {
         if (band.min_kts >= max) break;
         const stop = band.min_kts / max;
         gradient.addColorStop(stop, color);
-        gradient.addColorStop(stop, band.color);
-        color = band.color;
+        color = bandColor(band);
+        gradient.addColorStop(stop, color);
       }
       gradient.addColorStop(1, color);
       ctx.strokeStyle = gradient;
@@ -238,7 +262,7 @@
       previous = row;
     }
     const labelStyle = getComputedStyle(canvas);
-    ctx.stroke(); ctx.fillStyle = '#a2b2b8'; ctx.font = `${labelStyle.fontSize} ${labelStyle.fontFamily}`;
+    ctx.stroke(); ctx.fillStyle = themeColor('--muted'); ctx.font = `${labelStyle.fontSize} ${labelStyle.fontFamily}`;
     ctx.fillText(Math.round(max).toString(), width - 23, 15);
     ctx.fillText('0', width - 23, height - 17);
     const elapsed = Math.round((last - first) / 3600000);
@@ -250,6 +274,7 @@
   document.querySelectorAll('.wind-trend').forEach(canvas => {
     drawTrend(canvas);
     if (window.ResizeObserver) new ResizeObserver(() => drawTrend(canvas)).observe(canvas);
+    document.addEventListener('theme:change', () => drawTrend(canvas));
   });
 
   // Offer new data without losing the user's place, camera, or an unsaved report.

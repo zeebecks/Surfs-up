@@ -1,18 +1,8 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap');
 :root {
-  --bg:#101c23;
-  --panel:#16262e;
-  --panel-deep:#122129;
-  --border:#2b3d45;
-  --text:#eef1e9;
-  --muted:#a2b2b8;
-  --accent:#99dfcc;
-  --cyan:#89cdd8;
-  --amber:#ecc38c;
   --radius:15px;
   --heading:'Manrope',sans-serif;
-  --body:'DM Sans',system-ui,sans-serif;
-  color-scheme:dark
+  --body:'DM Sans',system-ui,sans-serif
 }
 
 * {
@@ -241,7 +231,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .hero h1 span {
-  color:#a7b9bc
+  color:var(--muted)
 }
 
 .hero-description {
@@ -357,6 +347,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   padding:7px 11px;
   border-radius:5px;
   background:#101c23e8;
+  color:#fff;
   font-size:0.875rem
 }
 
@@ -399,7 +390,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   border:1px solid var(--border);
   border-radius:var(--radius);
   padding:24px;
-  background:linear-gradient(110deg,#1a2d35,var(--panel) 80%)
+  background:linear-gradient(110deg,var(--raised),var(--panel) 80%)
 }
 
 .station-card.compact {
@@ -421,7 +412,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 .mono {
   font-variant-numeric:tabular-nums;
-  color:#a3b1b6
+  color:var(--muted)
 }
 
 .status {
@@ -454,7 +445,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .demo {
-  color:#c8aff6
+  color:var(--demo)
 }
 
 .station-card h3 {
@@ -585,7 +576,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .segmented {
   display:inline-flex;
   gap:3px;
-  background:#0c171d;
+  background:var(--map-water);
   border:1px solid var(--border);
   padding:4px;
   border-radius:9px
@@ -601,7 +592,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 .segmented a.active {
   background:var(--accent);
-  color:#14292d;
+  color:var(--on-accent);
   font-weight:600
 }
 
@@ -685,7 +676,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .spot-card:hover {
-  border-color:#57736f
+  border-color:var(--edge-strong)
 }
 
 .spot-card-top {
@@ -716,7 +707,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .favorite-button {
   border:0;
   background:none;
-  color:#a0b3b6;
+  color:var(--muted);
   font-size:1.5rem;
   line-height:1;
   width:36px;
@@ -730,7 +721,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .favorite-button:hover {
-  background:#2c4148
+  background:var(--button-top)
 }
 
 .spot-metrics {
@@ -799,7 +790,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .poor {
-  color:#d0b4a4
+  color:var(--poor)
 }
 
 .mixed {
@@ -891,9 +882,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   justify-content:center;
   gap:8px;
   min-height:52px;
-  border:1px solid #55747d;
+  border:1px solid var(--edge-strong);
   border-radius:10px;
-  background:linear-gradient(135deg,#253e49,#1b303a);
+  background:linear-gradient(135deg,var(--button-top),var(--button-bottom));
   color:var(--text);
   font-size:0.8125rem;
   font-weight:650;
@@ -914,26 +905,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .map-switch button[data-map-tab="windy"]:not(.active) {
-  color:#bcebf2;
-  border-color:#699aa5
+  color:var(--cyan-text);
+  border-color:var(--cyan-line)
 }
 
 .map-switch button:hover {
   border-color:var(--cyan);
-  background:#2b4854;
-  box-shadow:0 0 0 2px #89cdd81a,0 4px 12px #0003
+  background:var(--button-hover);
+  box-shadow:0 0 0 2px rgb(var(--cyan-rgb) / .102),0 4px 12px #0003
 }
 
 .map-switch button.active {
   border-color:var(--accent);
   background:var(--accent);
-  color:var(--panel-deep);
-  box-shadow:0 3px 12px #99dfcc20
+  color:var(--on-accent);
+  box-shadow:0 3px 12px rgb(var(--accent-rgb) / .125)
 }
 
 .lake-map {
   height:clamp(425px,calc(100vh - 360px),600px);
-  background:#122229;
+  background:var(--panel-deep);
   position:relative;
   isolation:isolate
 }
@@ -1003,7 +994,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   inset:8px;
   border-radius:50%;
   background:var(--accent);
-  box-shadow:0 0 0 5px #99dfcc33,0 0 18px 5px #99dfcc88
+  box-shadow:0 0 0 5px rgb(var(--accent-rgb) / .2),0 0 18px 5px rgb(var(--accent-rgb) / .533)
 }
 
 .spot-label {
@@ -1011,11 +1002,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   right:33px;
   top:15px;
   transform:translateY(calc(-50% + var(--shift,0px)));
-  color:#eef6f3;
+  color:var(--text);
   font:600 .8125rem/1.2 var(--body);
   text-align:right;
   white-space:nowrap;
-  text-shadow:0 0 3px #0c171c,0 0 4px #0c171c,0 0 9px #0c171c
+  text-shadow:0 0 3px var(--map-halo),0 0 4px var(--map-halo),0 0 9px var(--map-halo)
 }
 
 .spot-label span,.spot-label b {
@@ -1033,7 +1024,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   top:15px;
   width:var(--lead,0);
   height:1px;
-  background:#99dfcc80;
+  background:rgb(var(--accent-rgb) / .502);
   transform:rotate(var(--angle,0rad));
   transform-origin:0 0
 }
@@ -1043,8 +1034,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   inset:7px;
   transform:rotate(45deg);
   border:2px solid var(--amber);
-  background:#0c171c99;
-  box-shadow:0 0 10px #e6b67966
+  background:var(--map-marker);
+  box-shadow:0 0 10px rgb(var(--amber-rgb) / .4)
 }
 
 .buoy-marker.resting i {
@@ -1187,8 +1178,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 }
 
 .notice {
-  background:#21373e;
-  border:1px solid #41606b;
+  background:var(--control);
+  border:1px solid var(--edge);
   border-radius:8px;
   padding:12px 16px;
   margin-top:20px;
@@ -1206,8 +1197,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .demo-banner {
   padding:9px 20px;
   text-align:center;
-  background:#45395d;
-  color:#e6d7ff;
+  background:var(--demo-banner);
+  color:var(--demo-banner-text);
   font-size:0.875rem
 }
 
@@ -1257,7 +1248,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 .buoy-map {
   min-height:270px;
-  background:#15272e;
+  background:var(--panel);
   isolation:isolate
 }
 
@@ -1326,7 +1317,7 @@ details {
 .table-scroll {
   overflow:auto;
   max-width:100%;
-  scrollbar-color:#57736f #15272e;
+  scrollbar-color:var(--edge-strong) var(--panel);
   scrollbar-width:thin
 }
 
@@ -1472,7 +1463,7 @@ th {
   text-align:center;
   min-height:290px;
   padding:25px;
-  background:radial-gradient(ellipse at center,#273e49,#14242e);
+  background:radial-gradient(ellipse at center,var(--button-top),var(--inset));
   flex:1
 }
 
@@ -1504,7 +1495,7 @@ th {
   display:flex;
   align-items:center;
   justify-content:center;
-  border:1px solid #6a878f;
+  border:1px solid var(--edge-strong);
   border-radius:50%;
   color:var(--accent);
   font-size:1.1875rem;
@@ -1539,7 +1530,7 @@ th {
 }
 
 .camera-stop {
-  background:#223840;
+  background:var(--control);
   border:0;
   padding:10px 20px;
   color:var(--accent);
@@ -1583,7 +1574,7 @@ th {
 .confidence-label {
   display:inline-block;
   padding:4px 10px;
-  border:1px solid #416067;
+  border:1px solid var(--edge);
   border-radius:4px;
   color:var(--cyan);
   font-size:0.8125rem;
@@ -1662,8 +1653,8 @@ th {
 
 input,select,textarea {
   padding:11px 12px;
-  border:1px solid #42565f;
-  background:#101f27;
+  border:1px solid var(--field-border);
+  background:var(--field);
   color:var(--text);
   border-radius:6px;
   min-width:0;
@@ -1677,7 +1668,7 @@ textarea {
 
 .primary-button {
   background:var(--accent);
-  color:#142e2d;
+  color:var(--on-accent);
   border:0;
   border-radius:6px;
   padding:12px 16px;
@@ -1687,11 +1678,11 @@ textarea {
 }
 
 .primary-button:hover {
-  background:#b0ecdc
+  background:var(--accent-bright)
 }
 
 .secondary-button {
-  border:1px solid #638279;
+  border:1px solid var(--accent-line);
   border-radius:6px;
   padding:12px 18px;
   font-size:0.875rem;
@@ -1729,7 +1720,7 @@ textarea {
 .count-badge {
   font:400 0.8125rem var(--body);
   color:var(--accent);
-  background:#283e43;
+  background:var(--button-top);
   border-radius:20px;
   padding:4px 9px;
   vertical-align:middle;
@@ -1737,7 +1728,7 @@ textarea {
 }
 
 .empty-panel {
-  border:1px dashed #49616a;
+  border:1px dashed var(--edge);
   border-radius:var(--radius);
   padding:55px 25px;
   text-align:center
@@ -1796,7 +1787,7 @@ textarea {
   width:42px;
   height:42px;
   flex-shrink:0;
-  background:#2d484b;
+  background:var(--button-hover);
   color:var(--accent);
   font-size:1.125rem
 }
@@ -1834,7 +1825,7 @@ textarea {
 }
 
 .form-error {
-  color:#f2ac9a;
+  color:var(--error);
   font-size:0.875rem
 }
 
@@ -2529,10 +2520,10 @@ textarea {
 }
 
 .map-extent-button {
-  border:1px solid #4d6d73;
+  border:1px solid var(--edge-strong);
   border-radius:5px;
-  background:#162a32;
-  color:#eef1e9;
+  background:var(--panel);
+  color:var(--text);
   padding:8px 11px;
   font:0.8125rem var(--body);
   box-shadow:0 2px 8px #0003
@@ -2541,11 +2532,11 @@ textarea {
 /* Tint the standard OpenStreetMap tiles to match the site. Leaflet’s own stylesheet
    loads later, so its parts need the extra class to be restyled. */
 .leaflet-tile-pane {
-  filter:grayscale(1) invert(1) sepia(1) hue-rotate(128deg) saturate(1.5) brightness(.62) contrast(.92)
+  filter:var(--map-tiles)
 }
 
 .site-polish .leaflet-container {
-  background:#0c171c
+  background:var(--map-water)
 }
 
 /* Overlap tiles by a pixel to hide the seams between them. */
@@ -2559,9 +2550,17 @@ textarea {
   transition:opacity .25s
 }
 
+.leaflet-shore-pane path {
+  stroke:var(--accent)
+}
+
+.leaflet-shore-pane path:not([fill="none"]) {
+  fill:var(--map-lake)
+}
+
 .site-polish .leaflet-container .leaflet-control-attribution {
-  background:#0f191fd9;
-  color:#9fb4b4
+  background:var(--map-credit);
+  color:var(--muted)
 }
 
 .site-polish .leaflet-container .leaflet-control-attribution a {
@@ -2569,32 +2568,32 @@ textarea {
 }
 
 .site-polish .leaflet-container .leaflet-bar a,.site-polish .leaflet-container .leaflet-control-layers {
-  background-color:#16262d;
+  background-color:var(--panel);
   color:var(--accent);
-  border-color:#31464e
+  border-color:var(--detail-border)
 }
 
 .site-polish .leaflet-container .leaflet-bar a:hover {
-  background-color:#20363e
+  background-color:var(--control)
 }
 
 .site-polish .leaflet-container .leaflet-bar a.leaflet-disabled {
-  background-color:#132128;
-  color:#5f7577
+  background-color:var(--panel-deep);
+  color:var(--disabled)
 }
 
 .site-polish .leaflet-container .leaflet-control-layers-toggle {
-  filter:invert(1) hue-rotate(120deg) brightness(1.1)
+  filter:var(--map-layers-icon)
 }
 
 .site-polish .leaflet-container .leaflet-control-layers-expanded {
-  color:#dfe9e6
+  color:var(--text-bright)
 }
 
 .site-polish .leaflet-container .leaflet-popup-content-wrapper,.site-polish .leaflet-container .leaflet-popup-tip {
-  background:#16262d;
-  color:#dfe9e6;
-  box-shadow:0 0 0 1px #3c575e,0 8px 26px #000a
+  background:var(--panel);
+  color:var(--text-bright);
+  box-shadow:0 0 0 1px var(--edge),0 8px 26px var(--shadow-popup)
 }
 
 @media(max-width:700px) {

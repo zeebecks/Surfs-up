@@ -34,6 +34,7 @@ See [.env.example](.env.example) for all settings. Saved field reports stay in t
 - Check wind speed/direction, gusts where available, and modeled wave height/period/direction.
 - Explore forecasts with the hourly slider from Now through +48h; spot pages keep the conditions and surf estimate in sync. Forecasts are loaded from the existing cache, and dragging does not make provider requests.
 - Plan ahead with a 5-day forecast on each spot page: one card per day, a row every three hours, no sideways scrolling. Tap a row within 48 hours to see its details.
+- Switch between dark and light mode from the header; the choice is saved on your device. Both palettes live in [theme.css](app/static/theme.css).
 - Save favorites on your device; sort north-to-south, by wind setup, or by surf estimate.
 - Explore spot markers, switch to an independent Windy map, or expand the map to the offshore buoys.
 - Follow northern/southern basin and Rawley Point wave measurements, plus wind observations from the northern buoy, Sheboygan, and Port Washington, with per-measurement timestamps and recent wind trends.
